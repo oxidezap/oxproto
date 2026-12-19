@@ -235,6 +235,42 @@ fn fast_skip_scan_matches_plain_scan_on_random_payloads() {
     }
 }
 
+#[test]
+fn varint_length_boundaries() {
+    for (value, expected) in [
+        (0u64, 1),
+        (1, 1),
+        (127, 1),
+        (128, 2),
+        (16383, 2),
+        (16384, 3),
+        (2097151, 3),
+        (2097152, 4),
+        (268435455, 4),
+        (268435456, 5),
+        (34359738367, 5),
+        (34359738368, 6),
+        (4294967295, 5),
+        (4294967296, 5),
+        (4398046511104, 7),
+        (562949953421312, 8),
+        (72057594037927936, 9),
+        (9223372036854775808, 10),
+        (u64::MAX, 10),
+    ] {
+        assert_eq!(oxproto_wire::varint_length64(value), expected, "{value}");
+    }
+    for (value, expected) in [
+        (0u32, 1),
+        (127, 1),
+        (128, 2),
+        (268435456, 5),
+        (u32::MAX, 5),
+    ] {
+        assert_eq!(oxproto_wire::varint_length(value), expected, "{value}");
+    }
+}
+
 fn scan_with_fast_skip(bytes: &[u8]) -> Result<Vec<oxproto_wire::Field>, oxproto_wire::Error> {
     let mut offset = 0;
     let mut fields = Vec::new();
