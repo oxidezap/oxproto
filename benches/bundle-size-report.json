@@ -1,6 +1,6 @@
 {
   "schema": "oxproto.bundle-size/v2",
-  "generatedAt": "2026-12-19T13:04:24.294Z",
+  "generatedAt": "2026-12-19T21:16:16.862Z",
   "command": "npm run bundle-size",
   "schemaFiles": [
     "benches/fixtures/tiny.proto",
@@ -31,27 +31,27 @@
   "measurements": [
     {
       "name": "oxproto-speed-tiny",
-      "raw": 4612,
-      "gzip": 1927,
-      "brotli": 1751
+      "raw": 5314,
+      "gzip": 2064,
+      "brotli": 1855
     },
     {
       "name": "oxproto-code-size-tiny",
-      "raw": 14664,
-      "gzip": 5408,
-      "brotli": 4908
+      "raw": 17356,
+      "gzip": 6209,
+      "brotli": 5623
     },
     {
       "name": "oxproto-speed-medium",
-      "raw": 14328,
-      "gzip": 4795,
-      "brotli": 4364
+      "raw": 15910,
+      "gzip": 5148,
+      "brotli": 4677
     },
     {
       "name": "oxproto-code-size-medium",
-      "raw": 15293,
-      "gzip": 5592,
-      "brotli": 5083
+      "raw": 17988,
+      "gzip": 6384,
+      "brotli": 5786
     },
     {
       "name": "protobufjs",
@@ -85,15 +85,15 @@
     },
     {
       "name": "oxproto-speed-whatsapp",
-      "raw": 21310,
-      "gzip": 7335,
-      "brotli": 6617
+      "raw": 24140,
+      "gzip": 8091,
+      "brotli": 7311
     },
     {
       "name": "oxproto-code-size-whatsapp",
-      "raw": 16359,
-      "gzip": 5894,
-      "brotli": 5328
+      "raw": 19055,
+      "gzip": 6690,
+      "brotli": 6062
     },
     {
       "name": "protobufjs-whatsapp",
@@ -153,9 +153,9 @@
     },
     {
       "name": "oxproto-speed-medium",
-      "raw": 20716,
-      "gzip": 4209,
-      "brotli": 3742,
+      "raw": 21203,
+      "gzip": 4266,
+      "brotli": 3801,
       "fixture": "medium",
       "optimize": "speed"
     }
@@ -173,9 +173,9 @@
       "name": "oxproto-speed-medium-minus-tiny",
       "from": "oxproto-speed-tiny",
       "to": "oxproto-speed-medium",
-      "raw": 17245,
-      "gzip": 3032,
-      "brotli": 2679
+      "raw": 17732,
+      "gzip": 3089,
+      "brotli": 2738
     },
     {
       "name": "oxproto-code-size-minus-speed-tiny",
@@ -189,9 +189,9 @@
       "name": "oxproto-code-size-minus-speed-medium",
       "from": "oxproto-speed-medium",
       "to": "oxproto-code_size-medium",
-      "raw": -19189,
-      "gzip": -3763,
-      "brotli": -3341
+      "raw": -19676,
+      "gzip": -3820,
+      "brotli": -3400
     }
   ]
 }
