@@ -534,15 +534,27 @@ function readValue(
   state: { offset: number },
   field: FieldSpec,
   actual: number,
+  expected: number,
   options: DecodeOptions,
 ): unknown {
-  const expected = wireType(field.kind);
   if (actual !== expected)
     throw new ProtoDecodeError(
       "wire_type",
       `field ${field.name} expects wire type ${expected}, got ${actual}`,
     );
   if (actual === 0) {
+    const first = bytes[state.offset];
+    if (first !== undefined && first < 128) {
+      state.offset += 1;
+      if (field.kind === "sint32" || field.kind === "sint64") {
+        const decoded = (first >> 1) ^ -(first & 1);
+        return field.kind === "sint64" ? BigInt(decoded) : decoded;
+      }
+      if (field.kind === "bool") return first !== 0;
+      if (field.kind === "int64" || field.kind === "uint64")
+        return BigInt(first);
+      return first;
+    }
     const raw = readVarint(bytes, state);
     const value =
       field.kind === "sint32" || field.kind === "sint64" ? unzigzag(raw) : raw;
@@ -634,6 +646,21 @@ export function createSchema<T extends object>(
   specs: readonly FieldSpec[],
 ): Schema<T> {
   const byNumber = new Map(specs.map((field) => [field.number, field]));
+  const maxFieldNumber = specs.reduce(
+    (max, field) => Math.max(max, field.number),
+    0,
+  );
+  const denseFields: (FieldSpec | undefined)[] | null =
+    maxFieldNumber <= 4096 ? [] : null;
+  const denseWire: number[] = [];
+  const densePackable: boolean[] = [];
+  if (denseFields) {
+    for (const field of specs) {
+      denseFields[field.number] = field;
+      denseWire[field.number] = wireType(field.kind);
+      densePackable[field.number] = isPackable(field.kind);
+    }
+  }
   const defaults: Record<string, unknown> = {};
   for (const field of specs) {
     const materializedDefault = field.default ?? field.defaultValue;
@@ -775,14 +802,17 @@ export function createSchema<T extends object>(
       const tagValue = readTag32(bytes, state);
       const number = tagValue >>> 3;
       const actual = tagValue & 7;
-      const field = byNumber.get(number);
+      const field = denseFields ? denseFields[number] : byNumber.get(number);
       if (!field) {
         skip(bytes, state, actual as WireType, 0, options.maxDepth ?? 64);
         continue;
       }
+      const expectedWire = denseFields
+        ? denseWire[number]!
+        : wireType(field.kind);
       if (
         field.repeated &&
-        isPackable(field.kind) &&
+        (denseFields ? densePackable[number]! : isPackable(field.kind)) &&
         actual === 2
       ) {
         const packedLengthBytes = readLength32(bytes, state);
@@ -792,7 +822,8 @@ export function createSchema<T extends object>(
             bytes,
             state,
             field,
-            wireType(field.kind),
+            expectedWire,
+            expectedWire,
             options,
           );
           if (
@@ -809,16 +840,16 @@ export function createSchema<T extends object>(
         if (state.offset !== end)
           throw new ProtoDecodeError("length", "invalid packed field");
       } else {
-        if (actual !== wireType(field.kind)) {
+        if (actual !== expectedWire) {
           if (field.kind === "enum" && field.closed)
             throw new ProtoDecodeError(
               "wire_type",
-              `wire type mismatch for field ${field.name}: expected ${wireType(field.kind)}, got ${actual}`,
+              `wire type mismatch for field ${field.name}: expected ${expectedWire}, got ${actual}`,
             );
           skip(bytes, state, actual as WireType, 0, options.maxDepth ?? 64);
           continue;
         }
-        const item = readValue(bytes, state, field, actual, options);
+        const item = readValue(bytes, state, field, actual, expectedWire, options);
         if (
           field.kind === "enum" &&
           field.closed &&
@@ -1017,7 +1048,7 @@ function decodeSelection(
         setSelectedValue(
           result,
           selected.outputs,
-          readValue(bytes, state, field, wireType(field.kind), options),
+          readValue(bytes, state, field, wireType(field.kind), wireType(field.kind), options),
         );
       if (state.offset !== end)
         throw new ProtoDecodeError("length", "invalid packed field");
@@ -1052,7 +1083,7 @@ function decodeSelection(
     setSelectedValue(
       result,
       selected.outputs,
-      readValue(bytes, state, field, actual, options),
+      readValue(bytes, state, field, actual, wireType(field.kind), options),
     );
   }
   return result;
