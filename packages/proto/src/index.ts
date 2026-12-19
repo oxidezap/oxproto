@@ -249,6 +249,19 @@ const writeVarintInto = (
   out[at++] = Number(current);
   return at;
 };
+const writeU32VarintInto = (
+  out: Uint8Array,
+  at: number,
+  value: number,
+): number => {
+  let current = value >>> 0;
+  while (current >= 128) {
+    out[at++] = (current & 127) | 128;
+    current >>>= 7;
+  }
+  out[at++] = current;
+  return at;
+};
 const scalarLength = (
   field: FieldSpec,
   value: unknown,
@@ -310,7 +323,7 @@ const writeScalarValue = (
   if (field.kind === "bytes") {
     if (!(value instanceof Uint8Array))
       throw new ProtoDecodeError("invalid_bytes", field.name);
-    if (!raw) at = writeVarintInto(out, at, BigInt(value.length));
+    if (!raw) at = writeU32VarintInto(out, at, value.length);
     out.set(value, at);
     return at + value.length;
   }
@@ -321,7 +334,7 @@ const writeScalarValue = (
       options.strictUtf8 !== false,
       field.name,
     );
-    if (!raw) at = writeVarintInto(out, at, BigInt(byteLength));
+    if (!raw) at = writeU32VarintInto(out, at, byteLength);
     return writeUtf8(string, out, at, byteLength);
   }
   if (!field.message)
@@ -329,12 +342,13 @@ const writeScalarValue = (
       "schema",
       `missing message schema for ${field.name}`,
     );
-  if (!raw)
-    at = writeVarintInto(
-      out,
-      at,
-      BigInt(field.message.encodedLength(value as never, options)),
-    );
+  if (!raw) {
+    const nestedLength = field.message.encodedLength(value as never, options);
+    at =
+      nestedLength <= 0xffffffff
+        ? writeU32VarintInto(out, at, nestedLength)
+        : writeVarintInto(out, at, BigInt(nestedLength));
+  }
   const encodeInto = encodeIntoRegistry.get(field.message);
   if (encodeInto) return encodeInto(out, at, value, options);
   const bytes = field.message.encode(value as never, options);
@@ -363,10 +377,10 @@ const writeField = (
 ): number =>
   writeScalarValue(
     out,
-    writeVarintInto(
+    writeU32VarintInto(
       out,
       at,
-      BigInt(((field.number << 3) | wireType(field.kind)) >>> 0),
+      ((field.number << 3) | wireType(field.kind)) >>> 0,
     ),
     field,
     value,
@@ -395,12 +409,15 @@ const writePacked = (
   values: readonly unknown[],
   options: EncodeOptions,
 ): number => {
-  at = writeVarintInto(out, at, BigInt(((field.number << 3) | 2) >>> 0));
+  at = writeU32VarintInto(out, at, ((field.number << 3) | 2) >>> 0);
   const payload = values.reduce<number>(
     (sum, value) => sum + scalarLength(field, value, options),
     0,
   );
-  at = writeVarintInto(out, at, BigInt(payload));
+  at =
+    payload <= 0xffffffff
+      ? writeU32VarintInto(out, at, payload)
+      : writeVarintInto(out, at, BigInt(payload));
   for (const value of values)
     at = writeScalarValue(out, at, field, value, options, true);
   return at;
