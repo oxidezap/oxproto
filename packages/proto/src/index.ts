@@ -228,13 +228,41 @@ const valueVarint = (field: FieldSpec, value: unknown): bigint => {
   if (field.kind === "uint32") return asUnsigned(n, 32);
   return n ? 1n : 0n;
 };
+interface EncodeWriter {
+  b: Uint8Array;
+  p: number;
+}
 type EncodeIntoFn = (
-  out: Uint8Array,
-  at: number,
+  w: EncodeWriter,
   value: unknown,
   options: EncodeOptions,
-) => number;
+) => void;
 const encodeIntoRegistry = new WeakMap<object, EncodeIntoFn>();
+let encodePool: Uint8Array | null = null;
+const ensureWriter = (w: EncodeWriter, extra: number): void => {
+  if (w.p + extra > w.b.length) {
+    const grown = new Uint8Array(Math.max(w.b.length * 2, w.p + extra));
+    grown.set(w.b.subarray(0, w.p));
+    w.b = grown;
+  }
+};
+const backpatchLength = (
+  w: EncodeWriter,
+  lenPos: number,
+  payloadStart: number,
+): void => {
+  const payload = w.p - payloadStart;
+  if (payload < 128) {
+    w.b[lenPos] = payload;
+    return;
+  }
+  const lengthBytes: number[] = [];
+  encodeVarint(BigInt(payload), lengthBytes);
+  ensureWriter(w, lengthBytes.length - 1);
+  w.b.copyWithin(lenPos + lengthBytes.length, lenPos + 1, w.p);
+  w.p += lengthBytes.length - 1;
+  for (let i = 0; i < lengthBytes.length; i++) w.b[lenPos + i] = lengthBytes[i]!;
+};
 
 const writeVarintInto = (
   out: Uint8Array,
@@ -297,35 +325,47 @@ const scalarLength = (
   return field.message.encodedLength(value as never, options);
 };
 const writeScalarValue = (
-  out: Uint8Array,
-  at: number,
+  w: EncodeWriter,
   field: FieldSpec,
   value: unknown,
   options: EncodeOptions,
   raw: boolean,
-): number => {
+): void => {
   const type = wireType(field.kind);
-  if (type === 0) return writeVarintInto(out, at, valueVarint(field, value));
+  if (type === 0) {
+    ensureWriter(w, 10);
+    w.p = writeVarintInto(w.b, w.p, valueVarint(field, value));
+    return;
+  }
   if (type === 1) {
-    const view = new DataView(out.buffer, out.byteOffset + at, 8);
+    ensureWriter(w, 8);
+    const view = new DataView(w.b.buffer, w.b.byteOffset + w.p, 8);
     if (field.kind === "double")
       view.setFloat64(0, toNumber(value, field), true);
     else view.setBigUint64(0, asUnsigned(toBigInt(value, field), 64), true);
-    return at + 8;
+    w.p += 8;
+    return;
   }
   if (type === 5) {
-    const view = new DataView(out.buffer, out.byteOffset + at, 4);
+    ensureWriter(w, 4);
+    const view = new DataView(w.b.buffer, w.b.byteOffset + w.p, 4);
     if (field.kind === "float")
       view.setFloat32(0, toNumber(value, field), true);
     else view.setUint32(0, toNumber(value, field) >>> 0, true);
-    return at + 4;
+    w.p += 4;
+    return;
   }
   if (field.kind === "bytes") {
     if (!(value instanceof Uint8Array))
       throw new ProtoDecodeError("invalid_bytes", field.name);
-    if (!raw) at = writeU32VarintInto(out, at, value.length);
-    out.set(value, at);
-    return at + value.length;
+    if (!raw) {
+      ensureWriter(w, 5);
+      w.p = writeU32VarintInto(w.b, w.p, value.length);
+    }
+    ensureWriter(w, value.length);
+    w.b.set(value, w.p);
+    w.p += value.length;
+    return;
   }
   if (field.kind === "string") {
     const string = value as string;
@@ -334,26 +374,48 @@ const writeScalarValue = (
       options.strictUtf8 !== false,
       field.name,
     );
-    if (!raw) at = writeU32VarintInto(out, at, byteLength);
-    return writeUtf8(string, out, at, byteLength);
+    if (!raw) {
+      ensureWriter(w, 5);
+      w.p = writeU32VarintInto(w.b, w.p, byteLength);
+    }
+    ensureWriter(w, byteLength);
+    w.p = writeUtf8(string, w.b, w.p, byteLength);
+    return;
   }
   if (!field.message)
     throw new ProtoDecodeError(
       "schema",
       `missing message schema for ${field.name}`,
     );
-  if (!raw) {
-    const nestedLength = field.message.encodedLength(value as never, options);
-    at =
-      nestedLength <= 0xffffffff
-        ? writeU32VarintInto(out, at, nestedLength)
-        : writeVarintInto(out, at, BigInt(nestedLength));
-  }
   const encodeInto = encodeIntoRegistry.get(field.message);
-  if (encodeInto) return encodeInto(out, at, value, options);
+  if (!raw && !encodeInto) {
+    const bytes = field.message.encode(value as never, options);
+    ensureWriter(w, 5);
+    w.p =
+      bytes.length <= 0xffffffff
+        ? writeU32VarintInto(w.b, w.p, bytes.length)
+        : writeVarintInto(w.b, w.p, BigInt(bytes.length));
+    ensureWriter(w, bytes.length);
+    w.b.set(bytes, w.p);
+    w.p += bytes.length;
+    return;
+  }
+  if (!raw) {
+    ensureWriter(w, 1);
+    const lenPos = w.p++;
+    const payloadStart = w.p;
+    encodeInto!(w, value, options);
+    backpatchLength(w, lenPos, payloadStart);
+    return;
+  }
+  if (encodeInto) {
+    encodeInto(w, value, options);
+    return;
+  }
   const bytes = field.message.encode(value as never, options);
-  out.set(bytes, at);
-  return at + bytes.length;
+  ensureWriter(w, bytes.length);
+  w.b.set(bytes, w.p);
+  w.p += bytes.length;
 };
 const fieldLength = (
   field: FieldSpec,
@@ -369,24 +431,19 @@ const fieldLength = (
   );
 };
 const writeField = (
-  out: Uint8Array,
-  at: number,
+  w: EncodeWriter,
   field: FieldSpec,
   value: unknown,
   options: EncodeOptions,
-): number =>
-  writeScalarValue(
-    out,
-    writeU32VarintInto(
-      out,
-      at,
-      ((field.number << 3) | wireType(field.kind)) >>> 0,
-    ),
-    field,
-    value,
-    options,
-    false,
+): void => {
+  ensureWriter(w, 5);
+  w.p = writeU32VarintInto(
+    w.b,
+    w.p,
+    ((field.number << 3) | wireType(field.kind)) >>> 0,
   );
+  writeScalarValue(w, field, value, options, false);
+};
 const packedLength = (
   field: FieldSpec,
   values: readonly unknown[],
@@ -403,24 +460,19 @@ const packedLength = (
   );
 };
 const writePacked = (
-  out: Uint8Array,
-  at: number,
+  w: EncodeWriter,
   field: FieldSpec,
   values: readonly unknown[],
   options: EncodeOptions,
-): number => {
-  at = writeU32VarintInto(out, at, ((field.number << 3) | 2) >>> 0);
-  const payload = values.reduce<number>(
-    (sum, value) => sum + scalarLength(field, value, options),
-    0,
-  );
-  at =
-    payload <= 0xffffffff
-      ? writeU32VarintInto(out, at, payload)
-      : writeVarintInto(out, at, BigInt(payload));
+): void => {
+  ensureWriter(w, 5);
+  w.p = writeU32VarintInto(w.b, w.p, ((field.number << 3) | 2) >>> 0);
+  ensureWriter(w, 1);
+  const lenPos = w.p++;
+  const payloadStart = w.p;
   for (const value of values)
-    at = writeScalarValue(out, at, field, value, options, true);
-  return at;
+    writeScalarValue(w, field, value, options, true);
+  backpatchLength(w, lenPos, payloadStart);
 };
 export const utf8Encoder = new TextEncoder();
 export const readByte = (
@@ -772,13 +824,11 @@ export function createSchema<T extends object>(
         )
       );
     }, 0);
-  const encodeInto = (
-    out: Uint8Array,
-    startAt: number,
+  const encodeIntoWriter = (
+    w: EncodeWriter,
     value: T,
     options: EncodeOptions,
-  ): number => {
-    let at = startAt;
+  ): void => {
     for (const field of specs) {
       const item = field.oneof
         ? (
@@ -795,18 +845,25 @@ export function createSchema<T extends object>(
       if (shouldSkip(field, value, item)) continue;
       const values = entriesFor(field, item);
       if (field.packed && field.repeated) {
-        at = writePacked(out, at, field, values, options);
+        writePacked(w, field, values, options);
         continue;
       }
-      for (const entry of values)
-        at = writeField(out, at, field, entry, options);
+      for (const entry of values) writeField(w, field, entry, options);
     }
-    return at;
   };
   const encode = (value: T, options: EncodeOptions = {}): Uint8Array => {
-    const out = new Uint8Array(encodedLength(value, options));
-    encodeInto(out, 0, value, options);
-    return out;
+    const buffer = encodePool ?? new Uint8Array(1024);
+    encodePool = null;
+    const w: EncodeWriter = { b: buffer, p: 0 };
+    try {
+      encodeIntoWriter(w, value, options);
+    } catch (error) {
+      encodePool = w.b.length <= 65536 ? w.b : null;
+      throw error;
+    }
+    const result = w.b.slice(0, w.p);
+    encodePool = w.b.length <= 65536 ? w.b : null;
+    return result;
   };
   const decode = (bytes: Uint8Array, options: DecodeOptions = {}): T => {
     if (bytes.length > (options.maxBytes ?? 64 * 1024 * 1024))
@@ -944,7 +1001,7 @@ export function createSchema<T extends object>(
     return selection<ResolveSelection<S>>({ fields: specs, decode }, paths);
   };
   const schema: Schema<T> = { fields: specs, encode, decode, encodedLength, select };
-  encodeIntoRegistry.set(schema, encodeInto as unknown as EncodeIntoFn);
+  encodeIntoRegistry.set(schema, encodeIntoWriter as unknown as EncodeIntoFn);
   return schema;
 }
 export interface SpecializedCodec<T> {
