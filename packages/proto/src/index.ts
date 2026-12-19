@@ -365,6 +365,36 @@ const writeScalarValue = (
 ): void => {
   const type = wireType(field.kind);
   if (type === 0) {
+    if (typeof value === "number" && Number.isInteger(value)) {
+      if (field.kind === "uint32") {
+        ensureWriter(w, 5);
+        w.p = writeU32VarintInto(w.b, w.p, value >>> 0);
+        return;
+      }
+      if (field.kind === "bool") {
+        ensureWriter(w, 1);
+        w.b[w.p++] = value !== 0 ? 1 : 0;
+        return;
+      }
+      if (
+        field.kind === "sint32" &&
+        value >= -2147483648 &&
+        value <= 2147483647
+      ) {
+        ensureWriter(w, 5);
+        w.p = writeU32VarintInto(w.b, w.p, ((value << 1) ^ (value >> 31)) >>> 0);
+        return;
+      }
+      if (
+        (field.kind === "int32" || field.kind === "enum") &&
+        value >= 0 &&
+        value <= 4294967295
+      ) {
+        ensureWriter(w, 5);
+        w.p = writeU32VarintInto(w.b, w.p, value);
+        return;
+      }
+    }
     ensureWriter(w, 10);
     w.p = writeVarintInto(w.b, w.p, valueVarint(field, value));
     return;

@@ -684,6 +684,54 @@ test("range decode rejects children that overread their end", () => {
   });
 });
 
+test("32-bit varint number paths match the bigint paths at the guard boundaries", () => {
+  interface VarintGuards {
+    u?: number | bigint;
+    s?: number | bigint;
+    i?: number | bigint;
+    e?: number | bigint;
+    b?: boolean | number | bigint;
+  }
+  const schema = createSchema<VarintGuards>([
+    { number: 1, name: "u", kind: "uint32" },
+    { number: 2, name: "s", kind: "sint32" },
+    { number: 3, name: "i", kind: "int32" },
+    { number: 4, name: "e", kind: "enum" },
+    { number: 5, name: "b", kind: "bool" },
+  ]);
+  const pairs: [VarintGuards, VarintGuards][] = [
+    [{ u: 0 }, { u: 0n }],
+    [{ u: 4294967295 }, { u: 4294967295n }],
+    [{ u: -1 }, { u: -1n }],
+    [{ s: -2147483648 }, { s: -2147483648n }],
+    [{ s: 2147483647 }, { s: 2147483647n }],
+    [{ s: -7 }, { s: -7n }],
+    [{ i: 2147483647 }, { i: 2147483647n }],
+    [{ i: 4294967295 }, { i: 4294967295n }],
+    [{ i: 4294967296 }, { i: 4294967296n }],
+    [{ e: 4294967295 }, { e: 4294967295n }],
+    [{ e: 4294967296 }, { e: 4294967296n }],
+    [{ s: -2147483649 }, { s: -2147483649n }],
+    [{ s: 2147483648 }, { s: 2147483648n }],
+    [{ i: -1 }, { i: -1n }],
+    [{ i: -2147483648 }, { i: -2147483648n }],
+    [{ e: 3 }, { e: 3n }],
+    [{ e: -2 }, { e: -2n }],
+    [{ b: 1 }, { b: true }],
+    [{ b: 1 }, { b: 1n }],
+    [{ b: 0 }, { b: false }],
+  ];
+  for (const [numeric, bigintPath] of pairs) {
+    const fromNumber = schema.encode(numeric);
+    assert.deepEqual([...fromNumber], [...schema.encode(bigintPath)]);
+    assert.equal(schema.encodedLength(numeric), fromNumber.length);
+  }
+  assert.equal(schema.encode({ i: -1 }).length, 11);
+  assert.equal(schema.encode({ e: -2 }).length, 11);
+  assert.throws(() => schema.encode({ u: 1.5 }));
+  assert.throws(() => schema.encode({ b: 0.5 }));
+});
+
 test("specs keep schema fields in declaration order", () => {
   const names = (Bag.fields as readonly FieldSpec[]).map((f) => f.name);
   assert.deepEqual(names, [
