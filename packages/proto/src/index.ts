@@ -1130,6 +1130,7 @@ export function specializedSchema<T extends object>(
 }
 interface SelectionNode {
   readonly fields: Map<number, SelectionField>;
+  dense: (SelectionField | undefined)[] | null;
 }
 
 interface SelectionField {
@@ -1146,7 +1147,22 @@ interface SelectionOutput {
 
 const makeSelectionNode = (): SelectionNode => ({
   fields: new Map(),
+  dense: null,
 });
+
+const finalizeSelectionNode = (node: SelectionNode): void => {
+  let max = -1;
+  for (const fieldNumber of node.fields.keys())
+    if (fieldNumber > max) max = fieldNumber;
+  if (max >= 0 && max <= 1024) {
+    const dense: (SelectionField | undefined)[] = new Array(max + 1);
+    for (const [fieldNumber, selected] of node.fields)
+      dense[fieldNumber] = selected;
+    node.dense = dense;
+  }
+  for (const selected of node.fields.values())
+    if (selected.child) finalizeSelectionNode(selected.child);
+};
 
 const setSelectedValue = (
   result: Record<string, unknown>,
@@ -1178,7 +1194,9 @@ function decodeSelection(
     const tag = readTag32(bytes, state);
     const number = tag >>> 3;
     const actual = tag & 7;
-    const selected = node.fields.get(number);
+    const selected = node.dense
+      ? node.dense[number]
+      : node.fields.get(number);
     if (!selected) {
       skip(bytes, state, actual as WireType, 0, options.maxDepth ?? 64);
       continue;
@@ -1190,12 +1208,20 @@ function decodeSelection(
       actual === 2
     ) {
       const end = state.offset + readLength32(bytes, state);
-      while (state.offset < end)
-        setSelectedValue(
-          result,
-          selected.outputs,
-          readValue(bytes, state, field, wireType(field.kind), wireType(field.kind), options),
+      while (state.offset < end) {
+        const item = readValue(
+          bytes,
+          state,
+          field,
+          wireType(field.kind),
+          wireType(field.kind),
+          options,
         );
+        const outputs = selected.outputs;
+        if (outputs.length === 1 && !outputs[0]!.repeated && !outputs[0]!.merge)
+          result[outputs[0]!.name] = item;
+        else setSelectedValue(result, outputs, item);
+      }
       if (state.offset !== end)
         throw new ProtoDecodeError("length", "invalid packed field");
       continue;
@@ -1236,11 +1262,18 @@ function decodeSelection(
       skip(bytes, state, actual as WireType, 0, options.maxDepth ?? 64);
       continue;
     }
-    setSelectedValue(
-      result,
-      selected.outputs,
-      readValue(bytes, state, field, actual, wireType(field.kind), options),
+    const value = readValue(
+      bytes,
+      state,
+      field,
+      actual,
+      wireType(field.kind),
+      options,
     );
+    const outputs = selected.outputs;
+    if (outputs.length === 1 && !outputs[0]!.repeated && !outputs[0]!.merge)
+      result[outputs[0]!.name] = value;
+    else setSelectedValue(result, outputs, value);
   }
   return result;
 }
@@ -1283,6 +1316,7 @@ export function selection<T>(
       fields = field.message.fields;
     }
   }
+  finalizeSelectionNode(root);
   const decodeRange = (
     bytes: Uint8Array,
     start: number,
