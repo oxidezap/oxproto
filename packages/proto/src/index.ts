@@ -75,6 +75,11 @@ export interface EncodeOptions {
 export interface DecodeOptions {
   readonly maxBytes?: number;
   readonly maxDepth?: number;
+  // Bytes fields decode as views over the input buffer by default. The view
+  // shares memory with the input, so later mutations of the input stay visible
+  // through the field, and retaining the field retains the whole input buffer.
+  // Pass "copy" in generic decoding to decode an owned copy instead. Generated
+  // decoders do not thread decode options and always return views.
   readonly bytes?: "copy" | "view";
   readonly report?: DecodeReport;
 }
@@ -672,9 +677,9 @@ function readValue(
     const start = state.offset;
     state.offset += length;
     if (field.kind === "bytes")
-      return options.bytes === "view"
-        ? bytes.subarray(start, state.offset)
-        : bytes.slice(start, state.offset);
+      return options.bytes === "copy"
+        ? new Uint8Array(bytes.subarray(start, state.offset))
+        : bytes.subarray(start, state.offset);
     if (field.kind === "string")
       return decodeString(bytes, start, state.offset, options.report);
     if (!field.message)

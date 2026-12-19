@@ -127,7 +127,7 @@ function _decodeRangeEvent(bytes: Uint8Array, state: { offset: number }, end: nu
   let payload: { case: "text"; value: string } | { case: "image"; value: Uint8Array } | undefined;
   while (state.offset < end) { const tag = _rTag(bytes, state); switch (tag) {
 case 10: { const value = readString(bytes, state); payload = { case: "text", value }; break; }
-case 18: { const byteLength = readLength32(bytes, state); const byteStart = state.offset; state.offset += byteLength; payload = { case: "image", value: bytes.slice(byteStart, state.offset) }; break; }
+case 18: { const byteLength = readLength32(bytes, state); const byteStart = state.offset; state.offset += byteLength; payload = { case: "image", value: bytes.subarray(byteStart, state.offset) }; break; }
 default: { _skipTag(bytes, state, tag); } } }
   _checkEnd(state, end);
   const _result: { payload?: { case: "text"; value: string } | { case: "image"; value: Uint8Array } } = {};

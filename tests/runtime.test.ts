@@ -180,17 +180,23 @@ test("hostile UTF-8 decodes lossily only when a report is supplied", () => {
   assert.equal(report.invalidUtf8, 1);
 });
 
-test("bytes fields copy by default and view on request", () => {
+test("bytes fields view by default and copy on request", () => {
   const schema = createSchema<{ data?: Uint8Array }>([
     { number: 1, name: "data", kind: "bytes" },
   ]);
   const bytes = schema.encode({ data: Uint8Array.from([1, 2, 3]) });
-  const copied = schema.decode(bytes);
-  const viewed = schema.decode(bytes, { bytes: "view" });
-  assert.deepEqual(copied.data, Uint8Array.from([1, 2, 3]));
+  const viewed = schema.decode(bytes);
+  const copied = schema.decode(bytes, { bytes: "copy" });
+  assert.deepEqual(viewed.data, Uint8Array.from([1, 2, 3]));
   assert.equal(viewed.data?.buffer, bytes.buffer);
+  assert.notEqual(copied.data?.buffer, bytes.buffer);
   bytes[2] = 99;
+  assert.equal(viewed.data?.[0], 99);
   assert.equal(copied.data?.[0], 1);
+  const bufferInput = Buffer.from(schema.encode({ data: Uint8Array.from([1, 2, 3]) }));
+  const copiedFromBuffer = schema.decode(bufferInput, { bytes: "copy" });
+  bufferInput[2] = 77;
+  assert.equal(copiedFromBuffer.data?.[0], 1);
 });
 
 test("selection decodes only the requested paths", () => {
