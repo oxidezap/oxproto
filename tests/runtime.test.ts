@@ -364,6 +364,28 @@ test("packed and wrong wire types behave the same on both lookup paths", () => {
   }
 });
 
+test("nested fallback encode does not reuse the parent buffer", () => {
+  const child = createSchema<{ value?: string }>([
+    { number: 1, name: "value", kind: "string" },
+  ]);
+  const wrappedChild = { ...child };
+  const parent = createSchema<{
+    a?: number;
+    b?: string;
+    child?: { value?: string };
+  }>([
+    { number: 1, name: "a", kind: "uint32" },
+    { number: 2, name: "child", kind: "message", message: wrappedChild },
+    { number: 3, name: "b", kind: "string" },
+  ]);
+  const value = { a: 305419896, child: { value: "nested" }, b: "tail" };
+  const first = parent.encode(value);
+  assert.deepEqual(parent.decode(first), value);
+  const second = parent.encode(value);
+  assert.deepEqual([...second], [...first]);
+  assert.deepEqual(parent.decode(second), value);
+});
+
 test("specs keep schema fields in declaration order", () => {
   const names = (Bag.fields as readonly FieldSpec[]).map((f) => f.name);
   assert.deepEqual(names, [

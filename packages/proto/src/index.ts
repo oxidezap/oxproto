@@ -852,15 +852,17 @@ export function createSchema<T extends object>(
     }
   };
   const encode = (value: T, options: EncodeOptions = {}): Uint8Array => {
-    const w: EncodeWriter = { b: encodePool ?? new Uint8Array(1024), p: 0 };
+    const buffer = encodePool ?? new Uint8Array(1024);
+    encodePool = null;
+    const w: EncodeWriter = { b: buffer, p: 0 };
     try {
       encodeIntoWriter(w, value, options);
     } catch (error) {
-      encodePool = w.b;
+      encodePool = w.b.length <= 65536 ? w.b : null;
       throw error;
     }
     const result = w.b.slice(0, w.p);
-    encodePool = w.b;
+    encodePool = w.b.length <= 65536 ? w.b : null;
     return result;
   };
   const decode = (bytes: Uint8Array, options: DecodeOptions = {}): T => {
