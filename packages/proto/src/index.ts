@@ -1005,6 +1005,8 @@ export function createSchema<T extends object>(
         } else result[field.name] = item;
       }
     }
+    if (state.offset !== rangeEnd)
+      throw new ProtoDecodeError("length", "invalid message length");
     for (const field of specs) {
       if (field.required && !Object.hasOwn(result, field.name))
         throw new ProtoDecodeError(

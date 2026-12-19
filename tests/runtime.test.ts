@@ -534,6 +534,54 @@ test("generated schemas decode by range inside a generic parent", () => {
   );
 });
 
+test("range decode rejects children that overread their end", () => {
+  const child = createSchema<{ v?: number }>([
+    { number: 1, name: "v", kind: "uint32" },
+  ]);
+  const parent = createSchema<{ child?: { v?: number }; n?: number }>([
+    { number: 1, name: "child", kind: "message", message: child },
+    { number: 2, name: "n", kind: "uint32" },
+  ]);
+  assert.throws(
+    () => parent.decode(Uint8Array.from([0x0a, 0x01, 0x08, 0x10, 0x01])),
+    { code: "length" },
+  );
+  const stringChildParent = createSchema<{
+    child?: { s?: string };
+    tail?: string;
+  }>([
+    {
+      number: 1,
+      name: "child",
+      kind: "message",
+      message: createSchema<{ s?: string }>([
+        { number: 1, name: "s", kind: "string" },
+      ]),
+    },
+    { number: 3, name: "tail", kind: "string" },
+  ]);
+  assert.throws(
+    () =>
+      stringChildParent.decode(
+        Uint8Array.from([
+          0x0a, 0x04, 0x0a, 0x05, 0x61, 0x62, 0x1a, 0x03, 0x78, 0x79, 0x7a,
+        ]),
+      ),
+    { code: "length" },
+  );
+  const mediumParent = createSchema<{ child?: MediumValue }>([
+    { number: 1, name: "child", kind: "message", message: Medium },
+  ]);
+  const truncated = Medium.encode({ name: "hello" }).subarray(0, 4);
+  const wrapped = new Uint8Array(2 + truncated.length);
+  wrapped[0] = 0x0a;
+  wrapped[1] = truncated.length;
+  wrapped.set(truncated, 2);
+  assert.throws(() => mediumParent.decode(wrapped), {
+    code: "eof",
+  });
+});
+
 test("specs keep schema fields in declaration order", () => {
   const names = (Bag.fields as readonly FieldSpec[]).map((f) => f.name);
   assert.deepEqual(names, [
