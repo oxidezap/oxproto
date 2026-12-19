@@ -1,6 +1,6 @@
 {
   "schema": "oxproto.bundle-size/v2",
-  "generatedAt": "2026-12-19T00:31:59.859Z",
+  "generatedAt": "2026-12-19T13:04:24.294Z",
   "command": "npm run bundle-size",
   "schemaFiles": [
     "benches/fixtures/tiny.proto",
@@ -32,26 +32,26 @@
     {
       "name": "oxproto-speed-tiny",
       "raw": 4612,
-      "gzip": 1926,
-      "brotli": 1755
+      "gzip": 1927,
+      "brotli": 1751
     },
     {
       "name": "oxproto-code-size-tiny",
-      "raw": 12364,
-      "gzip": 4503,
-      "brotli": 4116
+      "raw": 14664,
+      "gzip": 5408,
+      "brotli": 4908
     },
     {
       "name": "oxproto-speed-medium",
-      "raw": 14097,
-      "gzip": 4740,
-      "brotli": 4311
+      "raw": 14328,
+      "gzip": 4795,
+      "brotli": 4364
     },
     {
       "name": "oxproto-code-size-medium",
-      "raw": 12994,
-      "gzip": 4688,
-      "brotli": 4287
+      "raw": 15293,
+      "gzip": 5592,
+      "brotli": 5083
     },
     {
       "name": "protobufjs",
@@ -85,15 +85,15 @@
     },
     {
       "name": "oxproto-speed-whatsapp",
-      "raw": 19472,
-      "gzip": 6712,
-      "brotli": 6070
+      "raw": 21310,
+      "gzip": 7335,
+      "brotli": 6617
     },
     {
       "name": "oxproto-code-size-whatsapp",
-      "raw": 14059,
-      "gzip": 4993,
-      "brotli": 4563
+      "raw": 16359,
+      "gzip": 5894,
+      "brotli": 5328
     },
     {
       "name": "protobufjs-whatsapp",
