@@ -1,0 +1,19 @@
+[package]
+name = "oxproto-fuzz"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+publish = false
+description = "Fuzz and malformed-input harnesses for oxproto-wire"
+
+[[bin]]
+name = "wire"
+path = "wire.rs"
+
+[dependencies]
+oxproto-wire = { path = "../crates/oxproto-wire" }
+
+[lints.rust]
+unexpected_cfgs = { level = "allow", check-cfg = ["cfg(fuzzing)"] }
+
+[workspace]

@@ -1,0 +1,40 @@
+syntax = "proto3";
+
+// Minimal local shapes for benchmarks, not a WhatsApp protocol schema.
+// Field numbers are compact and local.
+message MessageKey {
+  string remoteJid = 1;
+  bool fromMe = 2;
+  string id = 3;
+  string participant = 4;
+}
+
+message ContextInfo {
+  string stanzaId = 1;
+  string participant = 2;
+  string remoteJid = 4;
+}
+
+message ExtendedTextMessage {
+  string text = 1;
+  string matchedText = 2;
+  bytes jpegThumbnail = 3;
+  ContextInfo contextInfo = 4;
+  bool doNotPlayInline = 5;
+  uint32 thumbnailHeight = 6;
+  uint32 thumbnailWidth = 7;
+}
+
+message Message {
+  string conversation = 1;
+  ExtendedTextMessage extendedTextMessage = 6;
+}
+
+message WebMessageInfo {
+  MessageKey key = 1;
+  Message message = 2;
+  uint64 messageTimestamp = 3;
+  uint32 status = 4;
+  string participant = 5;
+  uint64 messageC2STimestamp = 6;
+}

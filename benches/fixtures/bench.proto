@@ -1,0 +1,28 @@
+syntax = "proto3";
+
+message TinyInt {
+  uint64 id = 1;
+}
+
+message TinyString {
+  string text = 1;
+}
+
+message MediumItem {
+  uint64 id = 1;
+  string label = 2;
+  repeated string tags = 3;
+}
+
+message MediumMeta {
+  bool active = 1;
+  uint64 updated_at = 2;
+  string source = 3;
+}
+
+message Medium {
+  string name = 1;
+  repeated MediumItem items = 2;
+  repeated uint32 scores = 3;
+  MediumMeta meta = 4;
+}

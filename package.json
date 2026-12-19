@@ -1,0 +1,51 @@
+{
+  "name": "@oxidezap/proto-workspace",
+  "private": true,
+  "workspaces": [
+    "packages/*"
+  ],
+  "type": "module",
+  "scripts": {
+    "build": "tsc -p packages/proto/tsconfig.json && tsc -p packages/protoc-gen-oxproto/tsconfig.json",
+    "test": "node --test tests/**/*.test.ts",
+    "pretest": "npm run build && npm run generate:test-fixtures && npm run generate:waproto",
+    "generate:waproto": "node scripts/generate-waproto.ts",
+    "fuzz:proto2": "node fuzz/differential.ts",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "generate:fixture": "node scripts/generate-fixture.ts",
+    "generate:test-fixtures": "cargo build -p protoc-gen-oxproto && mkdir -p tests/generated && protoc -I tests/fixtures --plugin=protoc-gen-oxproto=target/debug/protoc-gen-oxproto --oxproto_out=tests/generated codegen/common.proto codegen/consumer.proto codegen/specialized.proto",
+    "generate:oxproto": "cargo build -p protoc-gen-oxproto && protoc -I benches/fixtures --plugin=protoc-gen-oxproto=target/debug/protoc-gen-oxproto --oxproto_out=packages/benchmark-fixtures/generated tiny.proto bench.proto whatsapp.proto scenarios.proto map.proto oneof.proto",
+    "generate:bench": "node scripts/generate-bench-adapters.ts",
+    "bench": "npm run build && npm run generate:oxproto && npm run generate:bench && node benches/run.ts",
+    "bench:micro": "npm run build && npm run generate:oxproto && node benches/micro.ts",
+    "bench:utf8": "node benches/utf8.ts",
+    "bench:medium:encode": "npm run build && npm run generate:oxproto && BENCH_FIXTURE=medium BENCH_OPERATION=encode node benches/backends/oxproto.ts",
+    "bench:stats": "npm run build && npm run generate:oxproto && npm run generate:bench && node benches/stats.ts",
+    "bench:memory": "npm run build && npm run generate:oxproto && npm run generate:bench && npm run wasm:build && node benches/memory.ts",
+    "bench:whatsapp": "npm run build && npm run generate:oxproto && npm run generate:bench && npm run wasm:build && node benches/whatsapp.ts",
+    "wasm:build": "mkdir -p packages/proto/wasm && cargo build -p oxproto-wasm --release --target wasm32-unknown-unknown && wasm-opt -O3 target/wasm32-unknown-unknown/release/oxproto_wasm.wasm -o packages/proto/wasm/oxproto.wasm",
+    "fuzz:smoke": "cargo test -p oxproto-wire --release --test malformed",
+    "conformance:testee": "./scripts/oxproto-conformance-testee.ts",
+    "conformance": "node scripts/run-conformance.ts",
+    "check:wasm-size": "node scripts/check-wasm-size.ts",
+    "size": "node benches/size.ts",
+    "bundle-size": "node scripts/bundle-size.ts",
+    "test:bundle-size": "node scripts/bundle-size.ts --check"
+  },
+  "devDependencies": {
+    "@bufbuild/protobuf": "^2.15.0",
+    "@bufbuild/protoc-gen-es": "^2.15.0",
+    "@protobuf-ts/plugin": "^2.11.1",
+    "@protobuf-ts/runtime": "^2.11.1",
+    "@types/node": "^22.13.10",
+    "esbuild": "^0.28.2",
+    "google-protobuf": "^4.0.2",
+    "prettier": "^3.9.6",
+    "protobufjs": "^8.8.0",
+    "protobufjs-cli": "^2.7.0",
+    "protoc-gen-js": "^4.0.2",
+    "ts-proto": "^2.12.3",
+    "typescript": "^5.8.3"
+  },
+  "packageManager": "npm@11.17.0"
+}

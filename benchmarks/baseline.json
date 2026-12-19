@@ -1,0 +1,3374 @@
+{
+  "schema": "benches/fixtures/bench.proto",
+  "generatedAt": "2026-12-19T00:37:37Z",
+  "command": "BENCH_REPS=50000 full matrix: 6 backends x 11 fixtures x encode/decode (uint8+buffer decode)",
+  "reps": 50000,
+  "results": [
+    {
+      "backend": "@oxidezap/proto",
+      "fixture": "tinyInt",
+      "operation": "decode",
+      "input": "uint8",
+      "payloadBytes": 2,
+      "opsPerSecond": 25175358.962855764,
+      "nsPerOp": 39.72138000000001,
+      "memory": {
+        "rss": 98877440,
+        "heapTotal": 15183872,
+        "heapUsed": 9819088,
+        "external": 5880929,
+        "arrayBuffers": 225496
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "@oxidezap/proto",
+      "fixture": "tinyInt",
+      "operation": "decode",
+      "input": "buffer",
+      "payloadBytes": 2,
+      "opsPerSecond": 28806572.507583346,
+      "nsPerOp": 34.71429999999998,
+      "memory": {
+        "rss": 98181120,
+        "heapTotal": 15183872,
+        "heapUsed": 9862768,
+        "external": 5880929,
+        "arrayBuffers": 225496
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "@oxidezap/proto",
+      "fixture": "tinyInt",
+      "operation": "encode",
+      "input": null,
+      "payloadBytes": 2,
+      "opsPerSecond": 20566686.246152006,
+      "nsPerOp": 48.62231999999992,
+      "memory": {
+        "rss": 96169984,
+        "heapTotal": 15183872,
+        "heapUsed": 10330848,
+        "external": 5911136,
+        "arrayBuffers": 225496
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "@oxidezap/proto",
+      "fixture": "tinyString",
+      "operation": "decode",
+      "input": "uint8",
+      "payloadBytes": 11,
+      "opsPerSecond": 20760300.326808598,
+      "nsPerOp": 48.16886000000011,
+      "memory": {
+        "rss": 97980416,
+        "heapTotal": 14921728,
+        "heapUsed": 11189256,
+        "external": 5880929,
+        "arrayBuffers": 225496
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "@oxidezap/proto",
+      "fixture": "tinyString",
+      "operation": "decode",
+      "input": "buffer",
+      "payloadBytes": 11,
+      "opsPerSecond": 24936250.475658957,
+      "nsPerOp": 40.10226000000003,
+      "memory": {
+        "rss": 97755136,
+        "heapTotal": 14921728,
+        "heapUsed": 11632800,
+        "external": 5880929,
+        "arrayBuffers": 225496
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "@oxidezap/proto",
+      "fixture": "tinyString",
+      "operation": "encode",
+      "input": null,
+      "payloadBytes": 11,
+      "opsPerSecond": 13892798.167928915,
+      "nsPerOp": 71.97974000000002,
+      "memory": {
+        "rss": 97689600,
+        "heapTotal": 14921728,
+        "heapUsed": 11374904,
+        "external": 5911136,
+        "arrayBuffers": 225496
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "@oxidezap/proto",
+      "fixture": "medium",
+      "operation": "decode",
+      "input": "uint8",
+      "payloadBytes": 607,
+      "opsPerSecond": 493217.90364023525,
+      "nsPerOp": 2027.5014199999996,
+      "memory": {
+        "rss": 98156544,
+        "heapTotal": 15708160,
+        "heapUsed": 11430424,
+        "external": 5880929,
+        "arrayBuffers": 225496
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "@oxidezap/proto",
+      "fixture": "medium",
+      "operation": "decode",
+      "input": "buffer",
+      "payloadBytes": 607,
+      "opsPerSecond": 689772.8904823991,
+      "nsPerOp": 1449.75254,
+      "memory": {
+        "rss": 98693120,
+        "heapTotal": 15446016,
+        "heapUsed": 11740680,
+        "external": 5880929,
+        "arrayBuffers": 225496
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "@oxidezap/proto",
+      "fixture": "medium",
+      "operation": "encode",
+      "input": null,
+      "payloadBytes": 607,
+      "opsPerSecond": 944375.8114076973,
+      "nsPerOp": 1058.90048,
+      "memory": {
+        "rss": 99287040,
+        "heapTotal": 14921728,
+        "heapUsed": 11341152,
+        "external": 8271456,
+        "arrayBuffers": 2585816
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "@oxidezap/proto",
+      "fixture": "mediumUnknown",
+      "operation": "decode",
+      "input": "uint8",
+      "payloadBytes": 636,
+      "opsPerSecond": 666509.3704552392,
+      "nsPerOp": 1500.354,
+      "memory": {
+        "rss": 96784384,
+        "heapTotal": 15708160,
+        "heapUsed": 11156232,
+        "external": 5880929,
+        "arrayBuffers": 225496
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "@oxidezap/proto",
+      "fixture": "mediumUnknown",
+      "operation": "decode",
+      "input": "buffer",
+      "payloadBytes": 636,
+      "opsPerSecond": 661203.4073927434,
+      "nsPerOp": 1512.3939,
+      "memory": {
+        "rss": 97882112,
+        "heapTotal": 15446016,
+        "heapUsed": 11220640,
+        "external": 5880929,
+        "arrayBuffers": 225496
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "@oxidezap/proto",
+      "fixture": "mediumUnknown",
+      "operation": "encode",
+      "input": null,
+      "payloadBytes": 636,
+      "opsPerSecond": 1067078.2914061907,
+      "nsPerOp": 937.1383600000001,
+      "memory": {
+        "rss": 97730560,
+        "heapTotal": 15446016,
+        "heapUsed": 10895944,
+        "external": 7550560,
+        "arrayBuffers": 1864920
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "@oxidezap/proto",
+      "fixture": "large",
+      "operation": "decode",
+      "input": "uint8",
+      "payloadBytes": 4455,
+      "opsPerSecond": 90100.10922223561,
+      "nsPerOp": 11098.76568,
+      "memory": {
+        "rss": 111443968,
+        "heapTotal": 28028928,
+        "heapUsed": 18074272,
+        "external": 5880929,
+        "arrayBuffers": 225496
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "@oxidezap/proto",
+      "fixture": "large",
+      "operation": "decode",
+      "input": "buffer",
+      "payloadBytes": 4455,
+      "opsPerSecond": 74651.36836771919,
+      "nsPerOp": 13395.60174,
+      "memory": {
+        "rss": 109748224,
+        "heapTotal": 27504640,
+        "heapUsed": 11839992,
+        "external": 5880929,
+        "arrayBuffers": 225496
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "@oxidezap/proto",
+      "fixture": "large",
+      "operation": "encode",
+      "input": null,
+      "payloadBytes": 4455,
+      "opsPerSecond": 156174.9164686746,
+      "nsPerOp": 6403.0769,
+      "memory": {
+        "rss": 118444032,
+        "heapTotal": 15446016,
+        "heapUsed": 10962304,
+        "external": 22041148,
+        "arrayBuffers": 16355508
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "@oxidezap/proto",
+      "fixture": "largeSelect",
+      "operation": "decode",
+      "input": "uint8",
+      "payloadBytes": 4455,
+      "opsPerSecond": 1691214.6472718173,
+      "nsPerOp": 591.2909999999999,
+      "memory": {
+        "rss": 96866304,
+        "heapTotal": 15708160,
+        "heapUsed": 10029216,
+        "external": 5880929,
+        "arrayBuffers": 225496
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "@oxidezap/proto",
+      "fixture": "largeSelect",
+      "operation": "decode",
+      "input": "buffer",
+      "payloadBytes": 4455,
+      "opsPerSecond": 1165764.2640933553,
+      "nsPerOp": 857.8063600000002,
+      "memory": {
+        "rss": 98357248,
+        "heapTotal": 15708160,
+        "heapUsed": 11734952,
+        "external": 5880929,
+        "arrayBuffers": 225496
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "@oxidezap/proto",
+      "fixture": "largeSelect",
+      "operation": "encode",
+      "input": null,
+      "payloadBytes": 4455,
+      "opsPerSecond": 120961.05678856227,
+      "nsPerOp": 8267.12354,
+      "memory": {
+        "rss": 118714368,
+        "heapTotal": 15446016,
+        "heapUsed": 10667176,
+        "external": 18895420,
+        "arrayBuffers": 13209780
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "@oxidezap/proto",
+      "fixture": "wide",
+      "operation": "decode",
+      "input": "uint8",
+      "payloadBytes": 190,
+      "opsPerSecond": 2323908.829524277,
+      "nsPerOp": 430.30947999999995,
+      "memory": {
+        "rss": 99868672,
+        "heapTotal": 14921728,
+        "heapUsed": 10726752,
+        "external": 5880929,
+        "arrayBuffers": 225496
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "@oxidezap/proto",
+      "fixture": "wide",
+      "operation": "decode",
+      "input": "buffer",
+      "payloadBytes": 190,
+      "opsPerSecond": 2836240.4135783073,
+      "nsPerOp": 352.57942000000014,
+      "memory": {
+        "rss": 97722368,
+        "heapTotal": 14921728,
+        "heapUsed": 10772264,
+        "external": 5880929,
+        "arrayBuffers": 225496
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "@oxidezap/proto",
+      "fixture": "wide",
+      "operation": "encode",
+      "input": null,
+      "payloadBytes": 190,
+      "opsPerSecond": 1797714.2207500301,
+      "nsPerOp": 556.26194,
+      "memory": {
+        "rss": 101539840,
+        "heapTotal": 15183872,
+        "heapUsed": 11478072,
+        "external": 6567520,
+        "arrayBuffers": 881880
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "@oxidezap/proto",
+      "fixture": "utf8",
+      "operation": "decode",
+      "input": "uint8",
+      "payloadBytes": 364,
+      "opsPerSecond": 921222.5559279283,
+      "nsPerOp": 1085.5140199999996,
+      "memory": {
+        "rss": 96792576,
+        "heapTotal": 15183872,
+        "heapUsed": 10447608,
+        "external": 5880929,
+        "arrayBuffers": 225496
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "@oxidezap/proto",
+      "fixture": "utf8",
+      "operation": "decode",
+      "input": "buffer",
+      "payloadBytes": 364,
+      "opsPerSecond": 1070956.9602317482,
+      "nsPerOp": 933.7443400000002,
+      "memory": {
+        "rss": 98873344,
+        "heapTotal": 14921728,
+        "heapUsed": 10778808,
+        "external": 5880929,
+        "arrayBuffers": 225496
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "@oxidezap/proto",
+      "fixture": "utf8",
+      "operation": "encode",
+      "input": null,
+      "payloadBytes": 364,
+      "opsPerSecond": 1829917.7795982612,
+      "nsPerOp": 546.4726400000001,
+      "memory": {
+        "rss": 99176448,
+        "heapTotal": 15183872,
+        "heapUsed": 10847824,
+        "external": 6895200,
+        "arrayBuffers": 1209560
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "@oxidezap/proto",
+      "fixture": "largePacked",
+      "operation": "decode",
+      "input": "uint8",
+      "payloadBytes": 11612,
+      "opsPerSecond": 89699.81331369875,
+      "nsPerOp": 11148.29522,
+      "memory": {
+        "rss": 110956544,
+        "heapTotal": 28028928,
+        "heapUsed": 13262208,
+        "external": 5880929,
+        "arrayBuffers": 225496
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "@oxidezap/proto",
+      "fixture": "largePacked",
+      "operation": "decode",
+      "input": "buffer",
+      "payloadBytes": 11612,
+      "opsPerSecond": 96936.49670132177,
+      "nsPerOp": 10316.03198,
+      "memory": {
+        "rss": 108470272,
+        "heapTotal": 27504640,
+        "heapUsed": 11119048,
+        "external": 5880929,
+        "arrayBuffers": 225496
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "@oxidezap/proto",
+      "fixture": "largePacked",
+      "operation": "encode",
+      "input": null,
+      "payloadBytes": 11612,
+      "opsPerSecond": 143337.35083082572,
+      "nsPerOp": 6976.54864,
+      "memory": {
+        "rss": 155734016,
+        "heapTotal": 10620928,
+        "heapUsed": 5727984,
+        "external": 38384188,
+        "arrayBuffers": 32698548
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "@oxidezap/proto",
+      "fixture": "maps",
+      "operation": "decode",
+      "input": "uint8",
+      "payloadBytes": 134,
+      "opsPerSecond": 1885596.486575609,
+      "nsPerOp": 530.33616,
+      "memory": {
+        "rss": 98676736,
+        "heapTotal": 15708160,
+        "heapUsed": 10712672,
+        "external": 5880929,
+        "arrayBuffers": 225496
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "@oxidezap/proto",
+      "fixture": "maps",
+      "operation": "decode",
+      "input": "buffer",
+      "payloadBytes": 134,
+      "opsPerSecond": 1705682.2723972541,
+      "nsPerOp": 586.27566,
+      "memory": {
+        "rss": 97656832,
+        "heapTotal": 15446016,
+        "heapUsed": 10599760,
+        "external": 5880929,
+        "arrayBuffers": 225496
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "@oxidezap/proto",
+      "fixture": "maps",
+      "operation": "encode",
+      "input": null,
+      "payloadBytes": 134,
+      "opsPerSecond": 2984152.479210005,
+      "nsPerOp": 335.1035200000001,
+      "memory": {
+        "rss": 98770944,
+        "heapTotal": 15183872,
+        "heapUsed": 10794560,
+        "external": 6174304,
+        "arrayBuffers": 488664
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "@oxidezap/proto",
+      "fixture": "oneof",
+      "operation": "decode",
+      "input": "uint8",
+      "payloadBytes": 62,
+      "opsPerSecond": 13400227.267854469,
+      "nsPerOp": 74.62559999999996,
+      "memory": {
+        "rss": 97067008,
+        "heapTotal": 15183872,
+        "heapUsed": 10913216,
+        "external": 5880991,
+        "arrayBuffers": 225558
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "@oxidezap/proto",
+      "fixture": "oneof",
+      "operation": "decode",
+      "input": "buffer",
+      "payloadBytes": 62,
+      "opsPerSecond": 12316872.736158792,
+      "nsPerOp": 81.18943999999999,
+      "memory": {
+        "rss": 99561472,
+        "heapTotal": 15183872,
+        "heapUsed": 11314760,
+        "external": 5880929,
+        "arrayBuffers": 225496
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "@oxidezap/proto",
+      "fixture": "oneof",
+      "operation": "encode",
+      "input": null,
+      "payloadBytes": 62,
+      "opsPerSecond": 6421133.646008299,
+      "nsPerOp": 155.73573999999994,
+      "memory": {
+        "rss": 99061760,
+        "heapTotal": 15446016,
+        "heapUsed": 10005288,
+        "external": 5912160,
+        "arrayBuffers": 226520
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "protobufjs",
+      "fixture": "tinyInt",
+      "operation": "decode",
+      "input": "uint8",
+      "payloadBytes": 2,
+      "opsPerSecond": 20869968.824440584,
+      "nsPerOp": 47.91573999999997,
+      "memory": {
+        "rss": 92762112,
+        "heapTotal": 15446016,
+        "heapUsed": 11893472,
+        "external": 5828681,
+        "arrayBuffers": 159976
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "protobufjs",
+      "fixture": "tinyInt",
+      "operation": "decode",
+      "input": "buffer",
+      "payloadBytes": 2,
+      "opsPerSecond": 22479214.594225444,
+      "nsPerOp": 44.48554000000002,
+      "memory": {
+        "rss": 91938816,
+        "heapTotal": 15970304,
+        "heapUsed": 11890048,
+        "external": 5828681,
+        "arrayBuffers": 159976
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "protobufjs",
+      "fixture": "tinyInt",
+      "operation": "encode",
+      "input": null,
+      "payloadBytes": 2,
+      "opsPerSecond": 4028523.5582014895,
+      "nsPerOp": 248.22990000000004,
+      "memory": {
+        "rss": 97804288,
+        "heapTotal": 15708160,
+        "heapUsed": 10752672,
+        "external": 5989960,
+        "arrayBuffers": 291048
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "protobufjs",
+      "fixture": "tinyString",
+      "operation": "decode",
+      "input": "uint8",
+      "payloadBytes": 11,
+      "opsPerSecond": 15881556.621243272,
+      "nsPerOp": 62.9661200000001,
+      "memory": {
+        "rss": 91512832,
+        "heapTotal": 15183872,
+        "heapUsed": 11383512,
+        "external": 5828681,
+        "arrayBuffers": 159976
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "protobufjs",
+      "fixture": "tinyString",
+      "operation": "decode",
+      "input": "buffer",
+      "payloadBytes": 11,
+      "opsPerSecond": 16505588.6272533,
+      "nsPerOp": 60.58554000000001,
+      "memory": {
+        "rss": 90984448,
+        "heapTotal": 15970304,
+        "heapUsed": 11505304,
+        "external": 5828681,
+        "arrayBuffers": 159976
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "protobufjs",
+      "fixture": "tinyString",
+      "operation": "encode",
+      "input": null,
+      "payloadBytes": 11,
+      "opsPerSecond": 2394778.119257173,
+      "nsPerOp": 417.57521999999994,
+      "memory": {
+        "rss": 94789632,
+        "heapTotal": 15708160,
+        "heapUsed": 12060616,
+        "external": 6317640,
+        "arrayBuffers": 618728
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "protobufjs",
+      "fixture": "medium",
+      "operation": "decode",
+      "input": "uint8",
+      "payloadBytes": 607,
+      "opsPerSecond": 528218.4211061206,
+      "nsPerOp": 1893.15624,
+      "memory": {
+        "rss": 91676672,
+        "heapTotal": 15708160,
+        "heapUsed": 11897856,
+        "external": 5828681,
+        "arrayBuffers": 159976
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "protobufjs",
+      "fixture": "medium",
+      "operation": "decode",
+      "input": "buffer",
+      "payloadBytes": 607,
+      "opsPerSecond": 410313.97036267724,
+      "nsPerOp": 2437.15806,
+      "memory": {
+        "rss": 91971584,
+        "heapTotal": 15970304,
+        "heapUsed": 10016472,
+        "external": 5828681,
+        "arrayBuffers": 159976
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "protobufjs",
+      "fixture": "medium",
+      "operation": "encode",
+      "input": null,
+      "payloadBytes": 607,
+      "opsPerSecond": 212453.48176987874,
+      "nsPerOp": 4706.91274,
+      "memory": {
+        "rss": 95776768,
+        "heapTotal": 15446016,
+        "heapUsed": 12158824,
+        "external": 6317640,
+        "arrayBuffers": 618728
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "protobufjs",
+      "fixture": "mediumUnknown",
+      "operation": "decode",
+      "input": "uint8",
+      "payloadBytes": 636,
+      "opsPerSecond": 590321.594808098,
+      "nsPerOp": 1693.9918999999998,
+      "memory": {
+        "rss": 92545024,
+        "heapTotal": 15970304,
+        "heapUsed": 11415288,
+        "external": 5828681,
+        "arrayBuffers": 159976
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "protobufjs",
+      "fixture": "mediumUnknown",
+      "operation": "decode",
+      "input": "buffer",
+      "payloadBytes": 636,
+      "opsPerSecond": 531554.0701903116,
+      "nsPerOp": 1881.27616,
+      "memory": {
+        "rss": 92295168,
+        "heapTotal": 16494592,
+        "heapUsed": 11465056,
+        "external": 5828681,
+        "arrayBuffers": 159976
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "protobufjs",
+      "fixture": "mediumUnknown",
+      "operation": "encode",
+      "input": null,
+      "payloadBytes": 636,
+      "opsPerSecond": 220066.7273126554,
+      "nsPerOp": 4544.0763,
+      "memory": {
+        "rss": 96919552,
+        "heapTotal": 16494592,
+        "heapUsed": 11263152,
+        "external": 6121032,
+        "arrayBuffers": 422120
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "protobufjs",
+      "fixture": "large",
+      "operation": "decode",
+      "input": "uint8",
+      "payloadBytes": 4455,
+      "opsPerSecond": 82390.63859636066,
+      "nsPerOp": 12137.30124,
+      "memory": {
+        "rss": 104071168,
+        "heapTotal": 28815360,
+        "heapUsed": 16816336,
+        "external": 5828681,
+        "arrayBuffers": 159976
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "protobufjs",
+      "fixture": "large",
+      "operation": "decode",
+      "input": "buffer",
+      "payloadBytes": 4455,
+      "opsPerSecond": 81595.67243708433,
+      "nsPerOp": 12255.55192,
+      "memory": {
+        "rss": 105955328,
+        "heapTotal": 28815360,
+        "heapUsed": 16884696,
+        "external": 5828681,
+        "arrayBuffers": 159976
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "protobufjs",
+      "fixture": "large",
+      "operation": "encode",
+      "input": null,
+      "payloadBytes": 4455,
+      "opsPerSecond": 44626.64149483697,
+      "nsPerOp": 22408.13932,
+      "memory": {
+        "rss": 99909632,
+        "heapTotal": 19902464,
+        "heapUsed": 11374352,
+        "external": 6317640,
+        "arrayBuffers": 618728
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "protobufjs",
+      "fixture": "largeSelect",
+      "operation": "decode",
+      "input": "uint8",
+      "payloadBytes": 4455,
+      "opsPerSecond": 77244.51010598578,
+      "nsPerOp": 12945.903839999997,
+      "memory": {
+        "rss": 104345600,
+        "heapTotal": 28815360,
+        "heapUsed": 17977048,
+        "external": 5828681,
+        "arrayBuffers": 159976
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "protobufjs",
+      "fixture": "largeSelect",
+      "operation": "decode",
+      "input": "buffer",
+      "payloadBytes": 4455,
+      "opsPerSecond": 82419.83922675156,
+      "nsPerOp": 12133.001100000003,
+      "memory": {
+        "rss": 105295872,
+        "heapTotal": 28291072,
+        "heapUsed": 16680992,
+        "external": 5828681,
+        "arrayBuffers": 159976
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "protobufjs",
+      "fixture": "largeSelect",
+      "operation": "encode",
+      "input": null,
+      "payloadBytes": 4455,
+      "opsPerSecond": 47890.71141961188,
+      "nsPerOp": 20880.87586,
+      "memory": {
+        "rss": 100954112,
+        "heapTotal": 19902464,
+        "heapUsed": 11912792,
+        "external": 6514248,
+        "arrayBuffers": 815336
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "protobufjs",
+      "fixture": "wide",
+      "operation": "decode",
+      "input": "uint8",
+      "payloadBytes": 190,
+      "opsPerSecond": 1744012.5172661603,
+      "nsPerOp": 573.3903799999998,
+      "memory": {
+        "rss": 94240768,
+        "heapTotal": 15446016,
+        "heapUsed": 10848368,
+        "external": 5828681,
+        "arrayBuffers": 159976
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "protobufjs",
+      "fixture": "wide",
+      "operation": "decode",
+      "input": "buffer",
+      "payloadBytes": 190,
+      "opsPerSecond": 1732378.4971221553,
+      "nsPerOp": 577.2410600000001,
+      "memory": {
+        "rss": 95551488,
+        "heapTotal": 15708160,
+        "heapUsed": 10872176,
+        "external": 5828681,
+        "arrayBuffers": 159976
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "protobufjs",
+      "fixture": "wide",
+      "operation": "encode",
+      "input": null,
+      "payloadBytes": 190,
+      "opsPerSecond": 370886.08885056933,
+      "nsPerOp": 2696.245639999999,
+      "memory": {
+        "rss": 94806016,
+        "heapTotal": 15970304,
+        "heapUsed": 10477032,
+        "external": 5989960,
+        "arrayBuffers": 291048
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "protobufjs",
+      "fixture": "utf8",
+      "operation": "decode",
+      "input": "uint8",
+      "payloadBytes": 364,
+      "opsPerSecond": 700675.1888295109,
+      "nsPerOp": 1427.1948200000004,
+      "memory": {
+        "rss": 92622848,
+        "heapTotal": 15970304,
+        "heapUsed": 10383184,
+        "external": 5828681,
+        "arrayBuffers": 159976
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "protobufjs",
+      "fixture": "utf8",
+      "operation": "decode",
+      "input": "buffer",
+      "payloadBytes": 364,
+      "opsPerSecond": 770099.39395642,
+      "nsPerOp": 1298.5336800000002,
+      "memory": {
+        "rss": 91275264,
+        "heapTotal": 15970304,
+        "heapUsed": 11561752,
+        "external": 5828681,
+        "arrayBuffers": 159976
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "protobufjs",
+      "fixture": "utf8",
+      "operation": "encode",
+      "input": null,
+      "payloadBytes": 364,
+      "opsPerSecond": 1246273.5486191122,
+      "nsPerOp": 802.3920600000002,
+      "memory": {
+        "rss": 94056448,
+        "heapTotal": 16232448,
+        "heapUsed": 10731640,
+        "external": 6448712,
+        "arrayBuffers": 749800
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "protobufjs",
+      "fixture": "largePacked",
+      "operation": "decode",
+      "input": "uint8",
+      "payloadBytes": 11612,
+      "opsPerSecond": 58406.32772192087,
+      "nsPerOp": 17121.43254,
+      "memory": {
+        "rss": 104738816,
+        "heapTotal": 27766784,
+        "heapUsed": 15382112,
+        "external": 5828681,
+        "arrayBuffers": 159976
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "protobufjs",
+      "fixture": "largePacked",
+      "operation": "decode",
+      "input": "buffer",
+      "payloadBytes": 11612,
+      "opsPerSecond": 64845.63345864844,
+      "nsPerOp": 15421.238819999997,
+      "memory": {
+        "rss": 103092224,
+        "heapTotal": 28028928,
+        "heapUsed": 13338832,
+        "external": 5828681,
+        "arrayBuffers": 159976
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "protobufjs",
+      "fixture": "largePacked",
+      "operation": "encode",
+      "input": null,
+      "payloadBytes": 11612,
+      "opsPerSecond": 43528.563499520234,
+      "nsPerOp": 22973.42066,
+      "memory": {
+        "rss": 101351424,
+        "heapTotal": 21475328,
+        "heapUsed": 12034072,
+        "external": 8087076,
+        "arrayBuffers": 2388164
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "protobufjs",
+      "fixture": "maps",
+      "operation": "decode",
+      "input": "uint8",
+      "payloadBytes": 134,
+      "opsPerSecond": 1587107.355591879,
+      "nsPerOp": 630.0771,
+      "memory": {
+        "rss": 92053504,
+        "heapTotal": 15708160,
+        "heapUsed": 10629176,
+        "external": 5828681,
+        "arrayBuffers": 159976
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "protobufjs",
+      "fixture": "maps",
+      "operation": "decode",
+      "input": "buffer",
+      "payloadBytes": 134,
+      "opsPerSecond": 1171582.5254061185,
+      "nsPerOp": 853.54636,
+      "memory": {
+        "rss": 91275264,
+        "heapTotal": 15708160,
+        "heapUsed": 10521880,
+        "external": 5828681,
+        "arrayBuffers": 159976
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "protobufjs",
+      "fixture": "maps",
+      "operation": "encode",
+      "input": null,
+      "payloadBytes": 134,
+      "opsPerSecond": 958801.7463384895,
+      "nsPerOp": 1042.9684800000002,
+      "memory": {
+        "rss": 92454912,
+        "heapTotal": 16494592,
+        "heapUsed": 10543080,
+        "external": 5989960,
+        "arrayBuffers": 291048
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "protobufjs",
+      "fixture": "oneof",
+      "operation": "decode",
+      "input": "uint8",
+      "payloadBytes": 62,
+      "opsPerSecond": 6827683.470779156,
+      "nsPerOp": 146.46255999999994,
+      "memory": {
+        "rss": 90877952,
+        "heapTotal": 15970304,
+        "heapUsed": 10463288,
+        "external": 5828681,
+        "arrayBuffers": 159976
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "protobufjs",
+      "fixture": "oneof",
+      "operation": "decode",
+      "input": "buffer",
+      "payloadBytes": 62,
+      "opsPerSecond": 6368565.169909499,
+      "nsPerOp": 157.02123999999998,
+      "memory": {
+        "rss": 91123712,
+        "heapTotal": 15708160,
+        "heapUsed": 10335208,
+        "external": 5828681,
+        "arrayBuffers": 159976
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "protobufjs",
+      "fixture": "oneof",
+      "operation": "encode",
+      "input": null,
+      "payloadBytes": 62,
+      "opsPerSecond": 6149900.377763777,
+      "nsPerOp": 162.6042600000001,
+      "memory": {
+        "rss": 91680768,
+        "heapTotal": 15708160,
+        "heapUsed": 11635232,
+        "external": 7104072,
+        "arrayBuffers": 1405160
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "buf",
+      "fixture": "tinyInt",
+      "operation": "decode",
+      "input": "uint8",
+      "payloadBytes": 2,
+      "opsPerSecond": 9066735.52550072,
+      "nsPerOp": 110.29328000000021,
+      "memory": {
+        "rss": 97615872,
+        "heapTotal": 21999616,
+        "heapUsed": 16225512,
+        "external": 5815403,
+        "arrayBuffers": 159970
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "buf",
+      "fixture": "tinyInt",
+      "operation": "decode",
+      "input": "buffer",
+      "payloadBytes": 2,
+      "opsPerSecond": 8805089.482602378,
+      "nsPerOp": 113.57067999999998,
+      "memory": {
+        "rss": 100241408,
+        "heapTotal": 21737472,
+        "heapUsed": 12403472,
+        "external": 5815401,
+        "arrayBuffers": 159968
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "buf",
+      "fixture": "tinyInt",
+      "operation": "encode",
+      "input": null,
+      "payloadBytes": 2,
+      "opsPerSecond": 1419401.4866527293,
+      "nsPerOp": 704.5222999999999,
+      "memory": {
+        "rss": 97509376,
+        "heapTotal": 21475328,
+        "heapUsed": 12746424,
+        "external": 6814952,
+        "arrayBuffers": 819552
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "buf",
+      "fixture": "tinyString",
+      "operation": "decode",
+      "input": "uint8",
+      "payloadBytes": 11,
+      "opsPerSecond": 4115480.7181908945,
+      "nsPerOp": 242.98497999999995,
+      "memory": {
+        "rss": 99545088,
+        "heapTotal": 21737472,
+        "heapUsed": 13738864,
+        "external": 5815412,
+        "arrayBuffers": 159979
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "buf",
+      "fixture": "tinyString",
+      "operation": "decode",
+      "input": "buffer",
+      "payloadBytes": 11,
+      "opsPerSecond": 4142771.162600786,
+      "nsPerOp": 241.38431999999997,
+      "memory": {
+        "rss": 99135488,
+        "heapTotal": 21737472,
+        "heapUsed": 14007904,
+        "external": 5815401,
+        "arrayBuffers": 159968
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "buf",
+      "fixture": "tinyString",
+      "operation": "encode",
+      "input": null,
+      "payloadBytes": 11,
+      "opsPerSecond": 1501739.1190215654,
+      "nsPerOp": 665.89462,
+      "memory": {
+        "rss": 97583104,
+        "heapTotal": 21999616,
+        "heapUsed": 12660232,
+        "external": 6783080,
+        "arrayBuffers": 738144
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "buf",
+      "fixture": "medium",
+      "operation": "decode",
+      "input": "uint8",
+      "payloadBytes": 607,
+      "opsPerSecond": 266595.0599444857,
+      "nsPerOp": 3751.00724,
+      "memory": {
+        "rss": 97939456,
+        "heapTotal": 21999616,
+        "heapUsed": 13152920,
+        "external": 5815401,
+        "arrayBuffers": 159968
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "buf",
+      "fixture": "medium",
+      "operation": "decode",
+      "input": "buffer",
+      "payloadBytes": 607,
+      "opsPerSecond": 264891.8222326451,
+      "nsPerOp": 3775.1259799999993,
+      "memory": {
+        "rss": 97984512,
+        "heapTotal": 22261760,
+        "heapUsed": 15728008,
+        "external": 5815401,
+        "arrayBuffers": 159968
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "buf",
+      "fixture": "medium",
+      "operation": "encode",
+      "input": null,
+      "payloadBytes": 607,
+      "opsPerSecond": 209568.71998074782,
+      "nsPerOp": 4771.70448,
+      "memory": {
+        "rss": 103698432,
+        "heapTotal": 23048192,
+        "heapUsed": 15009368,
+        "external": 9234151,
+        "arrayBuffers": 3548511
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "buf",
+      "fixture": "mediumUnknown",
+      "operation": "decode",
+      "input": "uint8",
+      "payloadBytes": 636,
+      "opsPerSecond": 247818.90124276027,
+      "nsPerOp": 4035.20472,
+      "memory": {
+        "rss": 100933632,
+        "heapTotal": 21999616,
+        "heapUsed": 12747576,
+        "external": 5815401,
+        "arrayBuffers": 159968
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "buf",
+      "fixture": "mediumUnknown",
+      "operation": "decode",
+      "input": "buffer",
+      "payloadBytes": 636,
+      "opsPerSecond": 262584.4972623124,
+      "nsPerOp": 3808.2979400000004,
+      "memory": {
+        "rss": 99004416,
+        "heapTotal": 22261760,
+        "heapUsed": 13704112,
+        "external": 5815401,
+        "arrayBuffers": 159968
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "buf",
+      "fixture": "mediumUnknown",
+      "operation": "encode",
+      "input": null,
+      "payloadBytes": 636,
+      "opsPerSecond": 177651.3847392486,
+      "nsPerOp": 5629.002,
+      "memory": {
+        "rss": 104079360,
+        "heapTotal": 21737472,
+        "heapUsed": 14247368,
+        "external": 8444352,
+        "arrayBuffers": 2758712
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "buf",
+      "fixture": "large",
+      "operation": "decode",
+      "input": "uint8",
+      "payloadBytes": 4455,
+      "opsPerSecond": 48401.62725496406,
+      "nsPerOp": 20660.462399999997,
+      "memory": {
+        "rss": 122122240,
+        "heapTotal": 46903296,
+        "heapUsed": 12832608,
+        "external": 5815401,
+        "arrayBuffers": 159968
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "buf",
+      "fixture": "large",
+      "operation": "decode",
+      "input": "buffer",
+      "payloadBytes": 4455,
+      "opsPerSecond": 40061.02473463654,
+      "nsPerOp": 24961.917639999996,
+      "memory": {
+        "rss": 123367424,
+        "heapTotal": 47165440,
+        "heapUsed": 15579280,
+        "external": 5815401,
+        "arrayBuffers": 159968
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "buf",
+      "fixture": "large",
+      "operation": "encode",
+      "input": null,
+      "payloadBytes": 4455,
+      "opsPerSecond": 60805.93317249418,
+      "nsPerOp": 16445.76356,
+      "memory": {
+        "rss": 110485504,
+        "heapTotal": 21737472,
+        "heapUsed": 15531856,
+        "external": 16491026,
+        "arrayBuffers": 10805386
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "buf",
+      "fixture": "largeSelect",
+      "operation": "decode",
+      "input": "uint8",
+      "payloadBytes": 4455,
+      "opsPerSecond": 35509.43878771549,
+      "nsPerOp": 28161.52646,
+      "memory": {
+        "rss": 124174336,
+        "heapTotal": 47165440,
+        "heapUsed": 24316464,
+        "external": 5815401,
+        "arrayBuffers": 159968
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "buf",
+      "fixture": "largeSelect",
+      "operation": "decode",
+      "input": "buffer",
+      "payloadBytes": 4455,
+      "opsPerSecond": 44892.769015209065,
+      "nsPerOp": 22275.30228,
+      "memory": {
+        "rss": 122765312,
+        "heapTotal": 46903296,
+        "heapUsed": 26525192,
+        "external": 5815401,
+        "arrayBuffers": 159968
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "buf",
+      "fixture": "largeSelect",
+      "operation": "encode",
+      "input": null,
+      "payloadBytes": 4455,
+      "opsPerSecond": 67577.9507370552,
+      "nsPerOp": 14797.72602,
+      "memory": {
+        "rss": 110006272,
+        "heapTotal": 21475328,
+        "heapUsed": 15378720,
+        "external": 16101613,
+        "arrayBuffers": 10415973
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "buf",
+      "fixture": "wide",
+      "operation": "decode",
+      "input": "uint8",
+      "payloadBytes": 190,
+      "opsPerSecond": 531783.9729287073,
+      "nsPerOp": 1880.46284,
+      "memory": {
+        "rss": 99475456,
+        "heapTotal": 21999616,
+        "heapUsed": 14366176,
+        "external": 5815401,
+        "arrayBuffers": 159968
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "buf",
+      "fixture": "wide",
+      "operation": "decode",
+      "input": "buffer",
+      "payloadBytes": 190,
+      "opsPerSecond": 734287.1508031368,
+      "nsPerOp": 1361.86504,
+      "memory": {
+        "rss": 99561472,
+        "heapTotal": 21737472,
+        "heapUsed": 14018256,
+        "external": 5815401,
+        "arrayBuffers": 159968
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "buf",
+      "fixture": "wide",
+      "operation": "encode",
+      "input": null,
+      "payloadBytes": 190,
+      "opsPerSecond": 342826.6183586479,
+      "nsPerOp": 2916.92636,
+      "memory": {
+        "rss": 99262464,
+        "heapTotal": 22261760,
+        "heapUsed": 16169672,
+        "external": 6456918,
+        "arrayBuffers": 771278
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "buf",
+      "fixture": "utf8",
+      "operation": "decode",
+      "input": "uint8",
+      "payloadBytes": 364,
+      "opsPerSecond": 553314.1536941612,
+      "nsPerOp": 1807.2915599999997,
+      "memory": {
+        "rss": 99717120,
+        "heapTotal": 21999616,
+        "heapUsed": 12318200,
+        "external": 5815401,
+        "arrayBuffers": 159968
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "buf",
+      "fixture": "utf8",
+      "operation": "decode",
+      "input": "buffer",
+      "payloadBytes": 364,
+      "opsPerSecond": 765106.304788115,
+      "nsPerOp": 1307.0079199999998,
+      "memory": {
+        "rss": 99475456,
+        "heapTotal": 22261760,
+        "heapUsed": 14202736,
+        "external": 5815401,
+        "arrayBuffers": 159968
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "buf",
+      "fixture": "utf8",
+      "operation": "encode",
+      "input": null,
+      "payloadBytes": 364,
+      "opsPerSecond": 338241.63435760024,
+      "nsPerOp": 2956.46632,
+      "memory": {
+        "rss": 102547456,
+        "heapTotal": 21999616,
+        "heapUsed": 16059936,
+        "external": 8921104,
+        "arrayBuffers": 3235464
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "buf",
+      "fixture": "largePacked",
+      "operation": "decode",
+      "input": "uint8",
+      "payloadBytes": 11612,
+      "opsPerSecond": 61970.82247100495,
+      "nsPerOp": 16136.62624,
+      "memory": {
+        "rss": 122462208,
+        "heapTotal": 46903296,
+        "heapUsed": 12909808,
+        "external": 5815401,
+        "arrayBuffers": 159968
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "buf",
+      "fixture": "largePacked",
+      "operation": "decode",
+      "input": "buffer",
+      "payloadBytes": 11612,
+      "opsPerSecond": 50345.79424767804,
+      "nsPerOp": 19862.63232,
+      "memory": {
+        "rss": 122322944,
+        "heapTotal": 47427584,
+        "heapUsed": 25073648,
+        "external": 5815401,
+        "arrayBuffers": 159968
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "buf",
+      "fixture": "largePacked",
+      "operation": "encode",
+      "input": null,
+      "payloadBytes": 11612,
+      "opsPerSecond": 27387.331458410135,
+      "nsPerOp": 36513.23246,
+      "memory": {
+        "rss": 167936000,
+        "heapTotal": 14290944,
+        "heapUsed": 8988040,
+        "external": 52919169,
+        "arrayBuffers": 47235996
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "buf",
+      "fixture": "maps",
+      "operation": "decode",
+      "input": "uint8",
+      "payloadBytes": 134,
+      "opsPerSecond": 762533.2519781524,
+      "nsPerOp": 1311.4182199999998,
+      "memory": {
+        "rss": 100012032,
+        "heapTotal": 21475328,
+        "heapUsed": 15023232,
+        "external": 5815401,
+        "arrayBuffers": 159968
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "buf",
+      "fixture": "maps",
+      "operation": "decode",
+      "input": "buffer",
+      "payloadBytes": 134,
+      "opsPerSecond": 709717.2541817285,
+      "nsPerOp": 1409.0118200000004,
+      "memory": {
+        "rss": 99938304,
+        "heapTotal": 21999616,
+        "heapUsed": 13904112,
+        "external": 5815401,
+        "arrayBuffers": 159968
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "buf",
+      "fixture": "maps",
+      "operation": "encode",
+      "input": null,
+      "payloadBytes": 134,
+      "opsPerSecond": 349466.8038198063,
+      "nsPerOp": 2861.50212,
+      "memory": {
+        "rss": 101842944,
+        "heapTotal": 22261760,
+        "heapUsed": 13769272,
+        "external": 8978826,
+        "arrayBuffers": 1840458
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "buf",
+      "fixture": "oneof",
+      "operation": "decode",
+      "input": "uint8",
+      "payloadBytes": 62,
+      "opsPerSecond": 4338517.514681981,
+      "nsPerOp": 230.4934799999998,
+      "memory": {
+        "rss": 97107968,
+        "heapTotal": 21999616,
+        "heapUsed": 14918968,
+        "external": 5815463,
+        "arrayBuffers": 160030
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "buf",
+      "fixture": "oneof",
+      "operation": "decode",
+      "input": "buffer",
+      "payloadBytes": 62,
+      "opsPerSecond": 3101018.6598215997,
+      "nsPerOp": 322.47468000000026,
+      "memory": {
+        "rss": 99725312,
+        "heapTotal": 21999616,
+        "heapUsed": 14300768,
+        "external": 5815401,
+        "arrayBuffers": 159968
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "buf",
+      "fixture": "oneof",
+      "operation": "encode",
+      "input": null,
+      "payloadBytes": 62,
+      "opsPerSecond": 773975.8963782496,
+      "nsPerOp": 1292.0298999999998,
+      "memory": {
+        "rss": 98168832,
+        "heapTotal": 21999616,
+        "heapUsed": 12551768,
+        "external": 7550184,
+        "arrayBuffers": 1517024
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "ts-proto",
+      "fixture": "tinyInt",
+      "operation": "decode",
+      "input": "uint8",
+      "payloadBytes": 2,
+      "opsPerSecond": 10278774.761825372,
+      "nsPerOp": 97.28786,
+      "memory": {
+        "rss": 97030144,
+        "heapTotal": 15708160,
+        "heapUsed": 10673104,
+        "external": 5815403,
+        "arrayBuffers": 159970
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "ts-proto",
+      "fixture": "tinyInt",
+      "operation": "decode",
+      "input": "buffer",
+      "payloadBytes": 2,
+      "opsPerSecond": 11148751.774602573,
+      "nsPerOp": 89.69613999999993,
+      "memory": {
+        "rss": 96604160,
+        "heapTotal": 15446016,
+        "heapUsed": 10641224,
+        "external": 5815401,
+        "arrayBuffers": 159968
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "ts-proto",
+      "fixture": "tinyInt",
+      "operation": "encode",
+      "input": null,
+      "payloadBytes": 2,
+      "opsPerSecond": 1387704.5986559861,
+      "nsPerOp": 720.6144599999999,
+      "memory": {
+        "rss": 99045376,
+        "heapTotal": 15708160,
+        "heapUsed": 11860936,
+        "external": 6303848,
+        "arrayBuffers": 618208
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "ts-proto",
+      "fixture": "tinyString",
+      "operation": "decode",
+      "input": "uint8",
+      "payloadBytes": 11,
+      "opsPerSecond": 7410683.478444395,
+      "nsPerOp": 134.94032000000004,
+      "memory": {
+        "rss": 95903744,
+        "heapTotal": 15708160,
+        "heapUsed": 11645040,
+        "external": 5815412,
+        "arrayBuffers": 159979
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "ts-proto",
+      "fixture": "tinyString",
+      "operation": "decode",
+      "input": "buffer",
+      "payloadBytes": 11,
+      "opsPerSecond": 6945266.300956731,
+      "nsPerOp": 143.98295999999988,
+      "memory": {
+        "rss": 99000320,
+        "heapTotal": 15708160,
+        "heapUsed": 11654648,
+        "external": 5815401,
+        "arrayBuffers": 159968
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "ts-proto",
+      "fixture": "tinyString",
+      "operation": "encode",
+      "input": null,
+      "payloadBytes": 11,
+      "opsPerSecond": 1102263.7057453247,
+      "nsPerOp": 907.2239200000001,
+      "memory": {
+        "rss": 97976320,
+        "heapTotal": 15708160,
+        "heapUsed": 11163184,
+        "external": 6629736,
+        "arrayBuffers": 464864
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "ts-proto",
+      "fixture": "medium",
+      "operation": "decode",
+      "input": "uint8",
+      "payloadBytes": 607,
+      "opsPerSecond": 362344.40949173644,
+      "nsPerOp": 2759.80524,
+      "memory": {
+        "rss": 95760384,
+        "heapTotal": 15970304,
+        "heapUsed": 11793968,
+        "external": 5815401,
+        "arrayBuffers": 159968
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "ts-proto",
+      "fixture": "medium",
+      "operation": "decode",
+      "input": "buffer",
+      "payloadBytes": 607,
+      "opsPerSecond": 437148.2956173733,
+      "nsPerOp": 2287.5532399999997,
+      "memory": {
+        "rss": 98885632,
+        "heapTotal": 15446016,
+        "heapUsed": 11883832,
+        "external": 5815401,
+        "arrayBuffers": 159968
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "ts-proto",
+      "fixture": "medium",
+      "operation": "encode",
+      "input": null,
+      "payloadBytes": 607,
+      "opsPerSecond": 183076.980523663,
+      "nsPerOp": 5462.18316,
+      "memory": {
+        "rss": 100630528,
+        "heapTotal": 15183872,
+        "heapUsed": 10529408,
+        "external": 12115315,
+        "arrayBuffers": 2290449
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "ts-proto",
+      "fixture": "mediumUnknown",
+      "operation": "decode",
+      "input": "uint8",
+      "payloadBytes": 636,
+      "opsPerSecond": 418245.16924529173,
+      "nsPerOp": 2390.94214,
+      "memory": {
+        "rss": 98480128,
+        "heapTotal": 15708160,
+        "heapUsed": 11643000,
+        "external": 5815401,
+        "arrayBuffers": 159968
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "ts-proto",
+      "fixture": "mediumUnknown",
+      "operation": "decode",
+      "input": "buffer",
+      "payloadBytes": 636,
+      "opsPerSecond": 387278.43926355225,
+      "nsPerOp": 2582.12154,
+      "memory": {
+        "rss": 97681408,
+        "heapTotal": 15446016,
+        "heapUsed": 11729608,
+        "external": 5815401,
+        "arrayBuffers": 159968
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "ts-proto",
+      "fixture": "mediumUnknown",
+      "operation": "encode",
+      "input": null,
+      "payloadBytes": 636,
+      "opsPerSecond": 198503.34906314895,
+      "nsPerOp": 5037.69838,
+      "memory": {
+        "rss": 103092224,
+        "heapTotal": 15708160,
+        "heapUsed": 11575912,
+        "external": 9912539,
+        "arrayBuffers": 4226899
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "ts-proto",
+      "fixture": "large",
+      "operation": "decode",
+      "input": "uint8",
+      "payloadBytes": 4455,
+      "opsPerSecond": 60376.575463341316,
+      "nsPerOp": 16562.7148,
+      "memory": {
+        "rss": 110501888,
+        "heapTotal": 28291072,
+        "heapUsed": 17610328,
+        "external": 5815401,
+        "arrayBuffers": 159968
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "ts-proto",
+      "fixture": "large",
+      "operation": "decode",
+      "input": "buffer",
+      "payloadBytes": 4455,
+      "opsPerSecond": 72137.65541709797,
+      "nsPerOp": 13862.38566,
+      "memory": {
+        "rss": 110489600,
+        "heapTotal": 28291072,
+        "heapUsed": 14175616,
+        "external": 5815401,
+        "arrayBuffers": 159968
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "ts-proto",
+      "fixture": "large",
+      "operation": "encode",
+      "input": null,
+      "payloadBytes": 4455,
+      "opsPerSecond": 75906.04268664969,
+      "nsPerOp": 13174.181720000002,
+      "memory": {
+        "rss": 143589376,
+        "heapTotal": 15077376,
+        "heapUsed": 6392200,
+        "external": 21720925,
+        "arrayBuffers": 16035285
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "ts-proto",
+      "fixture": "largeSelect",
+      "operation": "decode",
+      "input": "uint8",
+      "payloadBytes": 4455,
+      "opsPerSecond": 51473.88675008427,
+      "nsPerOp": 19427.32642,
+      "memory": {
+        "rss": 110776320,
+        "heapTotal": 28553216,
+        "heapUsed": 18046000,
+        "external": 5815401,
+        "arrayBuffers": 159968
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "ts-proto",
+      "fixture": "largeSelect",
+      "operation": "decode",
+      "input": "buffer",
+      "payloadBytes": 4455,
+      "opsPerSecond": 49655.4954854599,
+      "nsPerOp": 20138.75786,
+      "memory": {
+        "rss": 108601344,
+        "heapTotal": 28028928,
+        "heapUsed": 14116528,
+        "external": 5815401,
+        "arrayBuffers": 159968
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "ts-proto",
+      "fixture": "largeSelect",
+      "operation": "encode",
+      "input": null,
+      "payloadBytes": 4455,
+      "opsPerSecond": 68383.46192583491,
+      "nsPerOp": 14623.418760000002,
+      "memory": {
+        "rss": 141697024,
+        "heapTotal": 15339520,
+        "heapUsed": 6399320,
+        "external": 21109707,
+        "arrayBuffers": 15424067
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "ts-proto",
+      "fixture": "wide",
+      "operation": "decode",
+      "input": "uint8",
+      "payloadBytes": 190,
+      "opsPerSecond": 2230066.7048632484,
+      "nsPerOp": 448.41708000000017,
+      "memory": {
+        "rss": 97050624,
+        "heapTotal": 15708160,
+        "heapUsed": 10255160,
+        "external": 5815401,
+        "arrayBuffers": 159968
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "ts-proto",
+      "fixture": "wide",
+      "operation": "decode",
+      "input": "buffer",
+      "payloadBytes": 190,
+      "opsPerSecond": 1462326.6060850096,
+      "nsPerOp": 683.8417600000002,
+      "memory": {
+        "rss": 96993280,
+        "heapTotal": 15446016,
+        "heapUsed": 10314912,
+        "external": 5815401,
+        "arrayBuffers": 159968
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "ts-proto",
+      "fixture": "wide",
+      "operation": "encode",
+      "input": null,
+      "payloadBytes": 190,
+      "opsPerSecond": 383696.7408300029,
+      "nsPerOp": 2606.2248999999997,
+      "memory": {
+        "rss": 97935360,
+        "heapTotal": 15708160,
+        "heapUsed": 10212776,
+        "external": 7648542,
+        "arrayBuffers": 738176
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "ts-proto",
+      "fixture": "utf8",
+      "operation": "decode",
+      "input": "uint8",
+      "payloadBytes": 364,
+      "opsPerSecond": 993898.4968835718,
+      "nsPerOp": 1006.1389599999999,
+      "memory": {
+        "rss": 96538624,
+        "heapTotal": 15446016,
+        "heapUsed": 10592464,
+        "external": 5815401,
+        "arrayBuffers": 159968
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "ts-proto",
+      "fixture": "utf8",
+      "operation": "decode",
+      "input": "buffer",
+      "payloadBytes": 364,
+      "opsPerSecond": 1005503.1387886532,
+      "nsPerOp": 994.52698,
+      "memory": {
+        "rss": 97464320,
+        "heapTotal": 16232448,
+        "heapUsed": 11385840,
+        "external": 5815401,
+        "arrayBuffers": 159968
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "ts-proto",
+      "fixture": "utf8",
+      "operation": "encode",
+      "input": null,
+      "payloadBytes": 364,
+      "opsPerSecond": 293168.09800811217,
+      "nsPerOp": 3411.01234,
+      "memory": {
+        "rss": 96780288,
+        "heapTotal": 15708160,
+        "heapUsed": 10318304,
+        "external": 7244336,
+        "arrayBuffers": 527504
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "ts-proto",
+      "fixture": "largePacked",
+      "operation": "decode",
+      "input": "uint8",
+      "payloadBytes": 11612,
+      "opsPerSecond": 67645.90957523411,
+      "nsPerOp": 14782.85984,
+      "memory": {
+        "rss": 125685760,
+        "heapTotal": 44281856,
+        "heapUsed": 12663392,
+        "external": 5815401,
+        "arrayBuffers": 159968
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "ts-proto",
+      "fixture": "largePacked",
+      "operation": "decode",
+      "input": "buffer",
+      "payloadBytes": 11612,
+      "opsPerSecond": 59949.23340649163,
+      "nsPerOp": 16680.78044,
+      "memory": {
+        "rss": 125239296,
+        "heapTotal": 44806144,
+        "heapUsed": 12607920,
+        "external": 5815401,
+        "arrayBuffers": 159968
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "ts-proto",
+      "fixture": "largePacked",
+      "operation": "encode",
+      "input": null,
+      "payloadBytes": 11612,
+      "opsPerSecond": 27321.966130233974,
+      "nsPerOp": 36600.587060000005,
+      "memory": {
+        "rss": 168779776,
+        "heapTotal": 12718080,
+        "heapUsed": 5853136,
+        "external": 30314461,
+        "arrayBuffers": 24631288
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "ts-proto",
+      "fixture": "maps",
+      "operation": "decode",
+      "input": "uint8",
+      "payloadBytes": 134,
+      "opsPerSecond": 1114757.3585690616,
+      "nsPerOp": 897.0562000000001,
+      "memory": {
+        "rss": 95969280,
+        "heapTotal": 16232448,
+        "heapUsed": 10044976,
+        "external": 5815401,
+        "arrayBuffers": 159968
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "ts-proto",
+      "fixture": "maps",
+      "operation": "decode",
+      "input": "buffer",
+      "payloadBytes": 134,
+      "opsPerSecond": 991859.9049460976,
+      "nsPerOp": 1008.2069000000001,
+      "memory": {
+        "rss": 97394688,
+        "heapTotal": 16232448,
+        "heapUsed": 9995120,
+        "external": 5815401,
+        "arrayBuffers": 159968
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "ts-proto",
+      "fixture": "maps",
+      "operation": "encode",
+      "input": null,
+      "payloadBytes": 134,
+      "opsPerSecond": 365048.9544154682,
+      "nsPerOp": 2739.3586200000004,
+      "memory": {
+        "rss": 98816000,
+        "heapTotal": 15708160,
+        "heapUsed": 11678584,
+        "external": 6270618,
+        "arrayBuffers": 584978
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "ts-proto",
+      "fixture": "oneof",
+      "operation": "decode",
+      "input": "uint8",
+      "payloadBytes": 62,
+      "opsPerSecond": 7024649.354090517,
+      "nsPerOp": 142.35585999999998,
+      "memory": {
+        "rss": 98553856,
+        "heapTotal": 15708160,
+        "heapUsed": 10342112,
+        "external": 5815463,
+        "arrayBuffers": 160030
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "ts-proto",
+      "fixture": "oneof",
+      "operation": "decode",
+      "input": "buffer",
+      "payloadBytes": 62,
+      "opsPerSecond": 5653056.969699163,
+      "nsPerOp": 176.89543999999995,
+      "memory": {
+        "rss": 97325056,
+        "heapTotal": 15708160,
+        "heapUsed": 10103448,
+        "external": 5815401,
+        "arrayBuffers": 159968
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "ts-proto",
+      "fixture": "oneof",
+      "operation": "encode",
+      "input": null,
+      "payloadBytes": 62,
+      "opsPerSecond": 746991.6108061359,
+      "nsPerOp": 1338.7031200000001,
+      "memory": {
+        "rss": 98222080,
+        "heapTotal": 15708160,
+        "heapUsed": 11631440,
+        "external": 6573672,
+        "arrayBuffers": 888032
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "protobuf-ts",
+      "fixture": "tinyInt",
+      "operation": "decode",
+      "input": "uint8",
+      "payloadBytes": 2,
+      "opsPerSecond": 5319259.282506392,
+      "nsPerOp": 187.9961,
+      "memory": {
+        "rss": 94085120,
+        "heapTotal": 15708160,
+        "heapUsed": 11281424,
+        "external": 5815404,
+        "arrayBuffers": 159970
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "protobuf-ts",
+      "fixture": "tinyInt",
+      "operation": "decode",
+      "input": "buffer",
+      "payloadBytes": 2,
+      "opsPerSecond": 4736275.646695809,
+      "nsPerOp": 211.13636000000014,
+      "memory": {
+        "rss": 93229056,
+        "heapTotal": 15970304,
+        "heapUsed": 10848008,
+        "external": 5815402,
+        "arrayBuffers": 159968
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "protobuf-ts",
+      "fixture": "tinyInt",
+      "operation": "encode",
+      "input": null,
+      "payloadBytes": 2,
+      "opsPerSecond": 6111318.148989295,
+      "nsPerOp": 163.63081999999991,
+      "memory": {
+        "rss": 93503488,
+        "heapTotal": 15446016,
+        "heapUsed": 11723224,
+        "external": 5845609,
+        "arrayBuffers": 159968
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "protobuf-ts",
+      "fixture": "tinyString",
+      "operation": "decode",
+      "input": "uint8",
+      "payloadBytes": 11,
+      "opsPerSecond": 3701670.800939394,
+      "nsPerOp": 270.14828000000006,
+      "memory": {
+        "rss": 93642752,
+        "heapTotal": 15970304,
+        "heapUsed": 11402784,
+        "external": 5815413,
+        "arrayBuffers": 159979
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "protobuf-ts",
+      "fixture": "tinyString",
+      "operation": "decode",
+      "input": "buffer",
+      "payloadBytes": 11,
+      "opsPerSecond": 3957210.5243121916,
+      "nsPerOp": 252.70325999999997,
+      "memory": {
+        "rss": 92147712,
+        "heapTotal": 15708160,
+        "heapUsed": 10839792,
+        "external": 5815402,
+        "arrayBuffers": 159968
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "protobuf-ts",
+      "fixture": "tinyString",
+      "operation": "encode",
+      "input": null,
+      "payloadBytes": 11,
+      "opsPerSecond": 1172583.4877684417,
+      "nsPerOp": 852.8177399999998,
+      "memory": {
+        "rss": 92581888,
+        "heapTotal": 15708160,
+        "heapUsed": 11008936,
+        "external": 5851495,
+        "arrayBuffers": 165854
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "protobuf-ts",
+      "fixture": "medium",
+      "operation": "decode",
+      "input": "uint8",
+      "payloadBytes": 607,
+      "opsPerSecond": 151367.78167767113,
+      "nsPerOp": 6606.42568,
+      "memory": {
+        "rss": 94330880,
+        "heapTotal": 16232448,
+        "heapUsed": 11229224,
+        "external": 5815402,
+        "arrayBuffers": 159968
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "protobuf-ts",
+      "fixture": "medium",
+      "operation": "decode",
+      "input": "buffer",
+      "payloadBytes": 607,
+      "opsPerSecond": 177598.35387069447,
+      "nsPerOp": 5630.682820000001,
+      "memory": {
+        "rss": 95399936,
+        "heapTotal": 15970304,
+        "heapUsed": 10726000,
+        "external": 5815402,
+        "arrayBuffers": 159968
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "protobuf-ts",
+      "fixture": "medium",
+      "operation": "encode",
+      "input": null,
+      "payloadBytes": 607,
+      "opsPerSecond": 21140.915659981612,
+      "nsPerOp": 47301.64086,
+      "memory": {
+        "rss": 98811904,
+        "heapTotal": 19902464,
+        "heapUsed": 11948424,
+        "external": 5877897,
+        "arrayBuffers": 192256
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "protobuf-ts",
+      "fixture": "mediumUnknown",
+      "operation": "decode",
+      "input": "uint8",
+      "payloadBytes": 636,
+      "opsPerSecond": 170147.13579058714,
+      "nsPerOp": 5877.26614,
+      "memory": {
+        "rss": 98521088,
+        "heapTotal": 19902464,
+        "heapUsed": 10706856,
+        "external": 5815402,
+        "arrayBuffers": 159968
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "protobuf-ts",
+      "fixture": "mediumUnknown",
+      "operation": "decode",
+      "input": "buffer",
+      "payloadBytes": 636,
+      "opsPerSecond": 175593.80292945955,
+      "nsPerOp": 5694.961799999999,
+      "memory": {
+        "rss": 99491840,
+        "heapTotal": 19902464,
+        "heapUsed": 12510880,
+        "external": 5815402,
+        "arrayBuffers": 159968
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "protobuf-ts",
+      "fixture": "mediumUnknown",
+      "operation": "encode",
+      "input": null,
+      "payloadBytes": 636,
+      "opsPerSecond": 21982.370371096215,
+      "nsPerOp": 45490.99952,
+      "memory": {
+        "rss": 98508800,
+        "heapTotal": 20164608,
+        "heapUsed": 14033944,
+        "external": 5916119,
+        "arrayBuffers": 230478
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "protobuf-ts",
+      "fixture": "large",
+      "operation": "decode",
+      "input": "uint8",
+      "payloadBytes": 4455,
+      "opsPerSecond": 26203.76582337,
+      "nsPerOp": 38162.4537,
+      "memory": {
+        "rss": 106176512,
+        "heapTotal": 28291072,
+        "heapUsed": 10841560,
+        "external": 5815402,
+        "arrayBuffers": 159968
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "protobuf-ts",
+      "fixture": "large",
+      "operation": "decode",
+      "input": "buffer",
+      "payloadBytes": 4455,
+      "opsPerSecond": 28952.19205129472,
+      "nsPerOp": 34539.69904,
+      "memory": {
+        "rss": 104304640,
+        "heapTotal": 28553216,
+        "heapUsed": 11339416,
+        "external": 5815402,
+        "arrayBuffers": 159968
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "protobuf-ts",
+      "fixture": "large",
+      "operation": "encode",
+      "input": null,
+      "payloadBytes": 4455,
+      "opsPerSecond": 3483.2829675986127,
+      "nsPerOp": 287085.4907,
+      "memory": {
+        "rss": 127168512,
+        "heapTotal": 44806144,
+        "heapUsed": 24712336,
+        "external": 6233186,
+        "arrayBuffers": 547545
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "protobuf-ts",
+      "fixture": "largeSelect",
+      "operation": "decode",
+      "input": "uint8",
+      "payloadBytes": 4455,
+      "opsPerSecond": 27015.619732705527,
+      "nsPerOp": 37015.62318,
+      "memory": {
+        "rss": 104562688,
+        "heapTotal": 28291072,
+        "heapUsed": 10515800,
+        "external": 5815402,
+        "arrayBuffers": 159968
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "protobuf-ts",
+      "fixture": "largeSelect",
+      "operation": "decode",
+      "input": "buffer",
+      "payloadBytes": 4455,
+      "opsPerSecond": 28658.264652684422,
+      "nsPerOp": 34893.948119999994,
+      "memory": {
+        "rss": 104464384,
+        "heapTotal": 28291072,
+        "heapUsed": 13714384,
+        "external": 5815402,
+        "arrayBuffers": 159968
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "protobuf-ts",
+      "fixture": "largeSelect",
+      "operation": "encode",
+      "input": null,
+      "payloadBytes": 4455,
+      "opsPerSecond": 3559.477082777401,
+      "nsPerOp": 280940.14282,
+      "memory": {
+        "rss": 124874752,
+        "heapTotal": 44806144,
+        "heapUsed": 23770312,
+        "external": 6207664,
+        "arrayBuffers": 522023
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "protobuf-ts",
+      "fixture": "wide",
+      "operation": "decode",
+      "input": "uint8",
+      "payloadBytes": 190,
+      "opsPerSecond": 336415.81274353055,
+      "nsPerOp": 2972.51188,
+      "memory": {
+        "rss": 92852224,
+        "heapTotal": 15970304,
+        "heapUsed": 10750656,
+        "external": 5815402,
+        "arrayBuffers": 159968
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "protobuf-ts",
+      "fixture": "wide",
+      "operation": "decode",
+      "input": "buffer",
+      "payloadBytes": 190,
+      "opsPerSecond": 468022.169948098,
+      "nsPerOp": 2136.6509200000005,
+      "memory": {
+        "rss": 94322688,
+        "heapTotal": 15708160,
+        "heapUsed": 10681280,
+        "external": 5815402,
+        "arrayBuffers": 159968
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "protobuf-ts",
+      "fixture": "wide",
+      "operation": "encode",
+      "input": null,
+      "payloadBytes": 190,
+      "opsPerSecond": 93111.89522003719,
+      "nsPerOp": 10739.766359999998,
+      "memory": {
+        "rss": 92119040,
+        "heapTotal": 15446016,
+        "heapUsed": 11149776,
+        "external": 5882890,
+        "arrayBuffers": 197249
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "protobuf-ts",
+      "fixture": "utf8",
+      "operation": "decode",
+      "input": "uint8",
+      "payloadBytes": 364,
+      "opsPerSecond": 826172.2649145823,
+      "nsPerOp": 1210.40132,
+      "memory": {
+        "rss": 93413376,
+        "heapTotal": 15446016,
+        "heapUsed": 12080344,
+        "external": 5815402,
+        "arrayBuffers": 159968
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "protobuf-ts",
+      "fixture": "utf8",
+      "operation": "decode",
+      "input": "buffer",
+      "payloadBytes": 364,
+      "opsPerSecond": 483548.0512336568,
+      "nsPerOp": 2068.0468,
+      "memory": {
+        "rss": 93900800,
+        "heapTotal": 16232448,
+        "heapUsed": 10988144,
+        "external": 5815402,
+        "arrayBuffers": 159968
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "protobuf-ts",
+      "fixture": "utf8",
+      "operation": "encode",
+      "input": null,
+      "payloadBytes": 364,
+      "opsPerSecond": 98840.0264959273,
+      "nsPerOp": 10117.35868,
+      "memory": {
+        "rss": 93716480,
+        "heapTotal": 15708160,
+        "heapUsed": 10555760,
+        "external": 6095177,
+        "arrayBuffers": 222149
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "protobuf-ts",
+      "fixture": "largePacked",
+      "operation": "decode",
+      "input": "uint8",
+      "payloadBytes": 11612,
+      "opsPerSecond": 41368.42907854228,
+      "nsPerOp": 24173.0233,
+      "memory": {
+        "rss": 122597376,
+        "heapTotal": 45330432,
+        "heapUsed": 15143560,
+        "external": 5815402,
+        "arrayBuffers": 159968
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "protobuf-ts",
+      "fixture": "largePacked",
+      "operation": "decode",
+      "input": "buffer",
+      "payloadBytes": 11612,
+      "opsPerSecond": 40084.33259358953,
+      "nsPerOp": 24947.40302,
+      "memory": {
+        "rss": 120799232,
+        "heapTotal": 45068288,
+        "heapUsed": 22799336,
+        "external": 5815402,
+        "arrayBuffers": 159968
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "protobuf-ts",
+      "fixture": "largePacked",
+      "operation": "encode",
+      "input": null,
+      "payloadBytes": 11612,
+      "opsPerSecond": 13673.419651500364,
+      "nsPerOp": 73134.59438,
+      "memory": {
+        "rss": 155017216,
+        "heapTotal": 78622720,
+        "heapUsed": 17557656,
+        "external": 6507379,
+        "arrayBuffers": 821738
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "protobuf-ts",
+      "fixture": "maps",
+      "operation": "decode",
+      "input": "uint8",
+      "payloadBytes": 134,
+      "opsPerSecond": 666097.6061597721,
+      "nsPerOp": 1501.2814800000003,
+      "memory": {
+        "rss": 91848704,
+        "heapTotal": 15708160,
+        "heapUsed": 12083456,
+        "external": 5815402,
+        "arrayBuffers": 159968
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "protobuf-ts",
+      "fixture": "maps",
+      "operation": "decode",
+      "input": "buffer",
+      "payloadBytes": 134,
+      "opsPerSecond": 537646.0286937384,
+      "nsPerOp": 1859.9598000000003,
+      "memory": {
+        "rss": 92995584,
+        "heapTotal": 16232448,
+        "heapUsed": 10873080,
+        "external": 5815402,
+        "arrayBuffers": 159968
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "protobuf-ts",
+      "fixture": "maps",
+      "operation": "encode",
+      "input": null,
+      "payloadBytes": 134,
+      "opsPerSecond": 64287.156512967355,
+      "nsPerOp": 15555.206580000005,
+      "memory": {
+        "rss": 96731136,
+        "heapTotal": 19902464,
+        "heapUsed": 13273632,
+        "external": 5878090,
+        "arrayBuffers": 192449
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "protobuf-ts",
+      "fixture": "oneof",
+      "operation": "decode",
+      "input": "uint8",
+      "payloadBytes": 62,
+      "opsPerSecond": 3225719.461242915,
+      "nsPerOp": 310.0083600000001,
+      "memory": {
+        "rss": 91967488,
+        "heapTotal": 15708160,
+        "heapUsed": 11709832,
+        "external": 5815464,
+        "arrayBuffers": 160030
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "protobuf-ts",
+      "fixture": "oneof",
+      "operation": "decode",
+      "input": "buffer",
+      "payloadBytes": 62,
+      "opsPerSecond": 5511700.7896062555,
+      "nsPerOp": 181.4322,
+      "memory": {
+        "rss": 92930048,
+        "heapTotal": 15970304,
+        "heapUsed": 11064752,
+        "external": 5815402,
+        "arrayBuffers": 159968
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "protobuf-ts",
+      "fixture": "oneof",
+      "operation": "encode",
+      "input": null,
+      "payloadBytes": 62,
+      "opsPerSecond": 1303402.587196786,
+      "nsPerOp": 767.2226599999999,
+      "memory": {
+        "rss": 92135424,
+        "heapTotal": 15446016,
+        "heapUsed": 11547920,
+        "external": 5905549,
+        "arrayBuffers": 219908
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "google-protobuf",
+      "fixture": "tinyInt",
+      "operation": "decode",
+      "input": "uint8",
+      "payloadBytes": 2,
+      "opsPerSecond": 9682334.232628541,
+      "nsPerOp": 103.28087999999994,
+      "memory": {
+        "rss": 95232000,
+        "heapTotal": 15953920,
+        "heapUsed": 10455408,
+        "external": 5828665,
+        "arrayBuffers": 159960
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "google-protobuf",
+      "fixture": "tinyInt",
+      "operation": "decode",
+      "input": "buffer",
+      "payloadBytes": 2,
+      "opsPerSecond": 8335471.381742742,
+      "nsPerOp": 119.9692200000001,
+      "memory": {
+        "rss": 93421568,
+        "heapTotal": 16216064,
+        "heapUsed": 11411104,
+        "external": 5828665,
+        "arrayBuffers": 159960
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "google-protobuf",
+      "fixture": "tinyInt",
+      "operation": "encode",
+      "input": null,
+      "payloadBytes": 2,
+      "opsPerSecond": 3825293.9298476297,
+      "nsPerOp": 261.41781999999995,
+      "memory": {
+        "rss": 93302784,
+        "heapTotal": 16216064,
+        "heapUsed": 11612520,
+        "external": 5858872,
+        "arrayBuffers": 159960
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "google-protobuf",
+      "fixture": "tinyString",
+      "operation": "decode",
+      "input": "uint8",
+      "payloadBytes": 11,
+      "opsPerSecond": 5591036.271735991,
+      "nsPerOp": 178.85772000000003,
+      "memory": {
+        "rss": 93601792,
+        "heapTotal": 16216064,
+        "heapUsed": 11866856,
+        "external": 5828676,
+        "arrayBuffers": 159971
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "google-protobuf",
+      "fixture": "tinyString",
+      "operation": "decode",
+      "input": "buffer",
+      "payloadBytes": 11,
+      "opsPerSecond": 5152443.278297685,
+      "nsPerOp": 194.08267999999993,
+      "memory": {
+        "rss": 93450240,
+        "heapTotal": 16216064,
+        "heapUsed": 10587528,
+        "external": 5828665,
+        "arrayBuffers": 159960
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "google-protobuf",
+      "fixture": "tinyString",
+      "operation": "encode",
+      "input": null,
+      "payloadBytes": 11,
+      "opsPerSecond": 1229381.1270818645,
+      "nsPerOp": 813.4174000000002,
+      "memory": {
+        "rss": 95281152,
+        "heapTotal": 15953920,
+        "heapUsed": 11143216,
+        "external": 5878276,
+        "arrayBuffers": 165378
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "google-protobuf",
+      "fixture": "medium",
+      "operation": "decode",
+      "input": "uint8",
+      "payloadBytes": 607,
+      "opsPerSecond": 175314.50150539933,
+      "nsPerOp": 5704.0347,
+      "memory": {
+        "rss": 100327424,
+        "heapTotal": 20672512,
+        "heapUsed": 13357808,
+        "external": 5828665,
+        "arrayBuffers": 159960
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "google-protobuf",
+      "fixture": "medium",
+      "operation": "decode",
+      "input": "buffer",
+      "payloadBytes": 607,
+      "opsPerSecond": 107136.35151748915,
+      "nsPerOp": 9333.90008,
+      "memory": {
+        "rss": 101928960,
+        "heapTotal": 20672512,
+        "heapUsed": 12595224,
+        "external": 5828665,
+        "arrayBuffers": 159960
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "google-protobuf",
+      "fixture": "medium",
+      "operation": "encode",
+      "input": null,
+      "payloadBytes": 607,
+      "opsPerSecond": 22536.056053568034,
+      "nsPerOp": 44373.33656000001,
+      "memory": {
+        "rss": 98598912,
+        "heapTotal": 20410368,
+        "heapUsed": 12028112,
+        "external": 6010222,
+        "arrayBuffers": 228518
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "google-protobuf",
+      "fixture": "mediumUnknown",
+      "operation": "decode",
+      "input": "uint8",
+      "payloadBytes": 636,
+      "opsPerSecond": 140912.75379521307,
+      "nsPerOp": 7096.58972,
+      "memory": {
+        "rss": 101175296,
+        "heapTotal": 20672512,
+        "heapUsed": 14229160,
+        "external": 5828665,
+        "arrayBuffers": 159960
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "google-protobuf",
+      "fixture": "mediumUnknown",
+      "operation": "decode",
+      "input": "buffer",
+      "payloadBytes": 636,
+      "opsPerSecond": 167931.3543375557,
+      "nsPerOp": 5954.81412,
+      "memory": {
+        "rss": 100347904,
+        "heapTotal": 20934656,
+        "heapUsed": 12372616,
+        "external": 5828665,
+        "arrayBuffers": 159960
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "google-protobuf",
+      "fixture": "mediumUnknown",
+      "operation": "encode",
+      "input": null,
+      "payloadBytes": 636,
+      "opsPerSecond": 24714.44169157583,
+      "nsPerOp": 40462.17238,
+      "memory": {
+        "rss": 111505408,
+        "heapTotal": 29061120,
+        "heapUsed": 13476152,
+        "external": 5934547,
+        "arrayBuffers": 235635
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "google-protobuf",
+      "fixture": "large",
+      "operation": "decode",
+      "input": "uint8",
+      "payloadBytes": 4455,
+      "opsPerSecond": 25000.675318241694,
+      "nsPerOp": 39998.91952,
+      "memory": {
+        "rss": 124522496,
+        "heapTotal": 45576192,
+        "heapUsed": 15063264,
+        "external": 5828665,
+        "arrayBuffers": 159960
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "google-protobuf",
+      "fixture": "large",
+      "operation": "decode",
+      "input": "buffer",
+      "payloadBytes": 4455,
+      "opsPerSecond": 27574.965317256472,
+      "nsPerOp": 36264.77816,
+      "memory": {
+        "rss": 122388480,
+        "heapTotal": 45576192,
+        "heapUsed": 21568232,
+        "external": 5828665,
+        "arrayBuffers": 159960
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "google-protobuf",
+      "fixture": "large",
+      "operation": "encode",
+      "input": null,
+      "payloadBytes": 4455,
+      "opsPerSecond": 4237.721224597182,
+      "nsPerOp": 235975.88114000004,
+      "memory": {
+        "rss": 167112704,
+        "heapTotal": 78868480,
+        "heapUsed": 29527352,
+        "external": 6506796,
+        "arrayBuffers": 807884
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "google-protobuf",
+      "fixture": "largeSelect",
+      "operation": "decode",
+      "input": "uint8",
+      "payloadBytes": 4455,
+      "opsPerSecond": 27584.594845219424,
+      "nsPerOp": 36252.11846,
+      "memory": {
+        "rss": 124239872,
+        "heapTotal": 45314048,
+        "heapUsed": 18118592,
+        "external": 5828665,
+        "arrayBuffers": 159960
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "google-protobuf",
+      "fixture": "largeSelect",
+      "operation": "decode",
+      "input": "buffer",
+      "payloadBytes": 4455,
+      "opsPerSecond": 27210.99383449111,
+      "nsPerOp": 36749.85214,
+      "memory": {
+        "rss": 126844928,
+        "heapTotal": 45314048,
+        "heapUsed": 24094456,
+        "external": 5828665,
+        "arrayBuffers": 159960
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "google-protobuf",
+      "fixture": "largeSelect",
+      "operation": "encode",
+      "input": null,
+      "payloadBytes": 4455,
+      "opsPerSecond": 4227.626451736411,
+      "nsPerOp": 236539.34694,
+      "memory": {
+        "rss": 168108032,
+        "heapTotal": 79130624,
+        "heapUsed": 29304904,
+        "external": 6499262,
+        "arrayBuffers": 800350
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "google-protobuf",
+      "fixture": "wide",
+      "operation": "decode",
+      "input": "uint8",
+      "payloadBytes": 190,
+      "opsPerSecond": 592875.064623382,
+      "nsPerOp": 1686.6960000000004,
+      "memory": {
+        "rss": 95772672,
+        "heapTotal": 16216064,
+        "heapUsed": 11624216,
+        "external": 5828665,
+        "arrayBuffers": 159960
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "google-protobuf",
+      "fixture": "wide",
+      "operation": "decode",
+      "input": "buffer",
+      "payloadBytes": 190,
+      "opsPerSecond": 920730.3807916199,
+      "nsPerOp": 1086.0942799999998,
+      "memory": {
+        "rss": 94834688,
+        "heapTotal": 15953920,
+        "heapUsed": 12515224,
+        "external": 5828665,
+        "arrayBuffers": 159960
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "google-protobuf",
+      "fixture": "wide",
+      "operation": "encode",
+      "input": null,
+      "payloadBytes": 190,
+      "opsPerSecond": 113026.33609703447,
+      "nsPerOp": 8847.4955,
+      "memory": {
+        "rss": 97464320,
+        "heapTotal": 16478208,
+        "heapUsed": 12235912,
+        "external": 5929966,
+        "arrayBuffers": 231054
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "google-protobuf",
+      "fixture": "utf8",
+      "operation": "decode",
+      "input": "uint8",
+      "payloadBytes": 364,
+      "opsPerSecond": 550996.1967156924,
+      "nsPerOp": 1814.89456,
+      "memory": {
+        "rss": 94265344,
+        "heapTotal": 16478208,
+        "heapUsed": 10946624,
+        "external": 5828665,
+        "arrayBuffers": 159960
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "google-protobuf",
+      "fixture": "utf8",
+      "operation": "decode",
+      "input": "buffer",
+      "payloadBytes": 364,
+      "opsPerSecond": 535529.7937877194,
+      "nsPerOp": 1867.30974,
+      "memory": {
+        "rss": 93458432,
+        "heapTotal": 16478208,
+        "heapUsed": 12349168,
+        "external": 5828665,
+        "arrayBuffers": 159960
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "google-protobuf",
+      "fixture": "utf8",
+      "operation": "encode",
+      "input": null,
+      "payloadBytes": 364,
+      "opsPerSecond": 113656.09924306923,
+      "nsPerOp": 8798.471940000001,
+      "memory": {
+        "rss": 95199232,
+        "heapTotal": 16478208,
+        "heapUsed": 11617376,
+        "external": 6333193,
+        "arrayBuffers": 337919
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "google-protobuf",
+      "fixture": "largePacked",
+      "operation": "decode",
+      "input": "uint8",
+      "payloadBytes": 11612,
+      "opsPerSecond": 74448.67454699236,
+      "nsPerOp": 13432.07258,
+      "memory": {
+        "rss": 121696256,
+        "heapTotal": 45051904,
+        "heapUsed": 18266976,
+        "external": 5828665,
+        "arrayBuffers": 159960
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "google-protobuf",
+      "fixture": "largePacked",
+      "operation": "decode",
+      "input": "buffer",
+      "payloadBytes": 11612,
+      "opsPerSecond": 70223.68813453362,
+      "nsPerOp": 14240.20906,
+      "memory": {
+        "rss": 121196544,
+        "heapTotal": 45838336,
+        "heapUsed": 26941752,
+        "external": 5828665,
+        "arrayBuffers": 159960
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "google-protobuf",
+      "fixture": "largePacked",
+      "operation": "encode",
+      "input": null,
+      "payloadBytes": 11612,
+      "opsPerSecond": 13604.205937689872,
+      "nsPerOp": 73506.67908,
+      "memory": {
+        "rss": 154771456,
+        "heapTotal": 78868480,
+        "heapUsed": 20013856,
+        "external": 6114336,
+        "arrayBuffers": 415424
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "google-protobuf",
+      "fixture": "maps",
+      "operation": "decode",
+      "input": "uint8",
+      "payloadBytes": 134,
+      "opsPerSecond": 405559.8919371068,
+      "nsPerOp": 2465.72706,
+      "memory": {
+        "rss": 96632832,
+        "heapTotal": 17002496,
+        "heapUsed": 10628232,
+        "external": 5828665,
+        "arrayBuffers": 159960
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "google-protobuf",
+      "fixture": "maps",
+      "operation": "decode",
+      "input": "buffer",
+      "payloadBytes": 134,
+      "opsPerSecond": 336640.93827700516,
+      "nsPerOp": 2970.52404,
+      "memory": {
+        "rss": 96514048,
+        "heapTotal": 16478208,
+        "heapUsed": 11049864,
+        "external": 5828665,
+        "arrayBuffers": 159960
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "google-protobuf",
+      "fixture": "maps",
+      "operation": "encode",
+      "input": null,
+      "payloadBytes": 134,
+      "opsPerSecond": 72419.18602538206,
+      "nsPerOp": 13808.495440000002,
+      "memory": {
+        "rss": 99037184,
+        "heapTotal": 20148224,
+        "heapUsed": 11651608,
+        "external": 5952506,
+        "arrayBuffers": 204671
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "google-protobuf",
+      "fixture": "oneof",
+      "operation": "decode",
+      "input": "uint8",
+      "payloadBytes": 62,
+      "opsPerSecond": 4127256.866599796,
+      "nsPerOp": 242.2916799999999,
+      "memory": {
+        "rss": 93859840,
+        "heapTotal": 16216064,
+        "heapUsed": 10667600,
+        "external": 5828727,
+        "arrayBuffers": 160022
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "google-protobuf",
+      "fixture": "oneof",
+      "operation": "decode",
+      "input": "buffer",
+      "payloadBytes": 62,
+      "opsPerSecond": 5397892.123125918,
+      "nsPerOp": 185.25750000000005,
+      "memory": {
+        "rss": 94593024,
+        "heapTotal": 16216064,
+        "heapUsed": 11662792,
+        "external": 5828665,
+        "arrayBuffers": 159960
+      },
+      "mode": "generated binary adapter"
+    },
+    {
+      "backend": "google-protobuf",
+      "fixture": "oneof",
+      "operation": "encode",
+      "input": null,
+      "payloadBytes": 62,
+      "opsPerSecond": 1045287.6956822993,
+      "nsPerOp": 956.67442,
+      "memory": {
+        "rss": 95383552,
+        "heapTotal": 15953920,
+        "heapUsed": 12207400,
+        "external": 5940412,
+        "arrayBuffers": 241500
+      },
+      "mode": "generated binary adapter"
+    }
+  ]
+}

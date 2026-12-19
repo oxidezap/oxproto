@@ -1,0 +1,64 @@
+{
+  "name": "@oxidezap/proto",
+  "version": "0.1.0",
+  "description": "Small Protocol Buffers runtime for TypeScript with a safe Rust wire core",
+  "author": "João Lucas <jlucaso@hotmail.com>",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/oxidezap/oxproto.git"
+  },
+  "homepage": "https://github.com/oxidezap/oxproto#readme",
+  "bugs": {
+    "url": "https://github.com/oxidezap/oxproto/issues"
+  },
+  "keywords": [
+    "protobuf",
+    "protocol-buffers",
+    "proto3",
+    "codec",
+    "serialization",
+    "wasm",
+    "rust"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "publishConfig": {
+    "access": "public"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./wire": {
+      "types": "./dist/wire.d.ts",
+      "import": "./dist/wire.js"
+    },
+    "./wasm": {
+      "types": "./dist/wasm.d.ts",
+      "import": "./dist/wasm.js"
+    },
+    "./wasm/oxproto.wasm": "./wasm/oxproto.wasm"
+  },
+  "files": [
+    "dist",
+    "wasm/oxproto.wasm",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=22.6"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "prepack": "npm run build && node scripts/ensure-wasm.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.10",
+    "typescript": "^5.8.3"
+  }
+}

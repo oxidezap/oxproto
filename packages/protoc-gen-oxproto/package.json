@@ -1,0 +1,13 @@
+{
+  "name": "protoc-gen-oxproto",
+  "version": "0.1.0",
+  "private": true,
+  "description": "TypeScript generator entry point for protoc-gen-oxproto",
+  "type": "module",
+  "main": "./dist/cli.js",
+  "types": "./dist/cli.d.ts",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  }
+}

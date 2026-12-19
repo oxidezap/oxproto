@@ -1,0 +1,7 @@
+syntax = "proto3";
+
+import "imports/common.proto";
+
+message Consumer {
+  Common common = 1;
+}

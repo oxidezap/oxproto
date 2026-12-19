@@ -1,0 +1,14 @@
+syntax = "proto3";
+
+package fixtures.common;
+
+message Container {
+  message Nested {
+    string id = 1;
+  }
+
+  enum Status {
+    STATUS_UNSPECIFIED = 0;
+    STATUS_READY = 1;
+  }
+}

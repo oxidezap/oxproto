@@ -1,0 +1,18 @@
+{
+  "schema": "benches/fixtures/bench.proto",
+  "fixtures": [
+    { "name": "tinyInt", "payloadBytes": 2 },
+    { "name": "tinyString", "payloadBytes": 11 },
+    { "name": "medium", "payloadBytes": 607, "shape": "nested and repeated" }
+  ],
+  "operations": ["decode", "encode"],
+  "decodeInputs": ["uint8", "buffer"],
+  "adapters": [
+    { "name": "@oxidezap/oxproto", "status": "measured", "processIsolated": true, "mode": "generated tiny adapters; runtime schema for medium" },
+    { "name": "protobufjs", "status": "measured", "processIsolated": true, "mode": "generated binary adapter" },
+    { "name": "@bufbuild/protobuf", "status": "measured", "processIsolated": true, "mode": "generated binary adapter" },
+    { "name": "ts-proto", "status": "measured", "processIsolated": true, "mode": "generated binary adapter" },
+    { "name": "@protobuf-ts/runtime", "status": "measured", "processIsolated": true, "mode": "generated binary adapter" },
+    { "name": "google-protobuf", "status": "measured", "processIsolated": true, "mode": "generated binary adapter" }
+  ]
+}

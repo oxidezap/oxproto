@@ -1,0 +1,17 @@
+syntax = "proto3";
+
+import "codegen/common.proto";
+
+message Container {
+  message Nested {
+    string id = 1;
+  }
+}
+
+message Consumer {
+  fixtures.common.Container.Nested nested = 1;
+  fixtures.common.Container.Status status = 2;
+  map<int64, fixtures.common.Container.Nested> indexed = 3;
+  string nickname = 4;
+  Container.Nested local = 5;
+}

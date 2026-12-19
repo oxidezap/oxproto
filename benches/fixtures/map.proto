@@ -1,0 +1,5 @@
+syntax = "proto3";
+
+message Catalog {
+  map<string, string> labels = 1;
+}

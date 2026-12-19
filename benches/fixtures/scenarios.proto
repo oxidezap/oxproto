@@ -1,0 +1,54 @@
+syntax = "proto3";
+
+// Every message here uses only fast-codec field kinds, so the whole file
+// keeps pure-speed generated code. Maps and oneof live in their own files
+// and keep the generic runtime codec by design.
+
+message LargeItem {
+  uint64 id = 1;
+  string label = 2;
+  repeated string tags = 3;
+}
+
+message Large {
+  string name = 1;
+  repeated LargeItem items = 2;
+  repeated uint32 scores = 3;
+  string notes = 4;
+}
+
+message Wide {
+  uint64 id = 1;
+  string name = 2;
+  uint32 count = 3;
+  bool active = 4;
+  uint64 created = 5;
+  string owner = 6;
+  uint32 score = 7;
+  bool enabled = 8;
+  string source = 9;
+  uint64 updated = 10;
+  uint32 rank = 11;
+  string title = 12;
+  bool flag = 13;
+  uint64 seq = 14;
+  string group = 15;
+  uint32 total = 16;
+  string mode = 17;
+  bool archived = 18;
+  uint64 reference = 19;
+  string desc = 20;
+  uint32 limit = 21;
+  bool verified = 22;
+  string region = 23;
+  uint64 quota = 24;
+}
+
+message Utf8Text {
+  string text = 1;
+  repeated string tags = 2;
+}
+
+message LargePacked {
+  repeated uint32 values = 1;
+}

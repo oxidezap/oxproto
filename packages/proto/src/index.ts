@@ -1,0 +1,1090 @@
+import {
+  encodeVarint,
+  fields,
+  readLength32,
+  readTag32,
+  readVarint,
+  skip,
+  ProtoDecodeError,
+  SizeLimitError,
+  type FieldSlice,
+  type WireType,
+} from "./wire.ts";
+import { decodeUtf8 } from "./utf8.ts";
+export * from "./wire.ts";
+export * from "./wasm.ts";
+export * from "./utf8.ts";
+export type ScalarKind =
+  | "string"
+  | "bytes"
+  | "bool"
+  | "enum"
+  | "uint32"
+  | "int32"
+  | "sint32"
+  | "uint64"
+  | "int64"
+  | "sint64"
+  | "fixed32"
+  | "sfixed32"
+  | "fixed64"
+  | "sfixed64"
+  | "float"
+  | "double"
+  | "message";
+export interface FieldSpec {
+  readonly number: number;
+  readonly name: string;
+  readonly kind: ScalarKind;
+  readonly repeated?: boolean;
+  readonly packed?: boolean;
+  readonly message?: Schema<unknown>;
+  readonly map?: boolean;
+  readonly mapKey?: ScalarKind;
+  readonly oneof?: string;
+  readonly defaultValue?: string | number | bigint | boolean;
+  readonly default?: string | number | bigint | boolean;
+  readonly explicit?: boolean;
+  readonly required?: boolean;
+  readonly closed?: boolean;
+  readonly enumValues?: readonly number[];
+}
+export interface FieldRef<T> {
+  readonly __fieldRef: T;
+  readonly path: readonly number[];
+}
+export type Selector<T> = {
+  readonly [K in keyof T]-?: T[K] extends object
+    ? Selector<T[K]> & FieldRef<T[K]>
+    : FieldRef<T[K]>;
+};
+export type ResolveSelection<T> =
+  T extends FieldRef<infer V>
+    ? V
+    : T extends readonly unknown[]
+      ? { [K in keyof T]: ResolveSelection<T[K]> }
+      : T extends object
+        ? { [K in keyof T]: ResolveSelection<T[K]> }
+        : T;
+export interface EncodeOptions {
+  readonly deterministic?: boolean;
+  readonly strictUtf8?: boolean;
+}
+export interface DecodeOptions {
+  readonly maxBytes?: number;
+  readonly maxDepth?: number;
+  readonly bytes?: "copy" | "view";
+  readonly report?: DecodeReport;
+}
+export interface DecodeReport {
+  invalidUtf8: number;
+}
+export interface PackedProtoBatch {
+  readonly buffer: Uint8Array;
+  readonly offsets: Uint32Array;
+}
+export interface Selection<T> {
+  decode(bytes: Uint8Array, options?: DecodeOptions): T;
+  decodeBatch(batch: PackedProtoBatch, options?: DecodeOptions): T[];
+}
+export interface Schema<T> {
+  readonly fields: readonly FieldSpec[];
+  encode(value: T, options?: EncodeOptions): Uint8Array;
+  decode(bytes: Uint8Array, options?: DecodeOptions): T;
+  encodedLength(value: T, options?: EncodeOptions): number;
+  select<S>(
+    selector: (fields: Selector<T>) => S,
+  ): Selection<ResolveSelection<S>>;
+}
+const encoder = new TextEncoder();
+export function writeUtf8(value: string, out: Uint8Array, at: number, byteLength: number): number {
+  if (at < 0 || byteLength < 0 || at + byteLength > out.length)
+    throw new RangeError("UTF-8 output range exceeds buffer");
+  if (value.length === byteLength) {
+    for (let index = 0; index < value.length; index++) out[at + index] = value.charCodeAt(index);
+  } else {
+    const { written } = encoder.encodeInto(value, out.subarray(at, at + byteLength));
+    if (written !== byteLength) throw new RangeError("UTF-8 output size mismatch");
+  }
+  return at + byteLength;
+}
+export const utf8ByteLength = (
+  value: string,
+  strictUtf8 = true,
+  fieldName?: string,
+): number => {
+  let length = value.length;
+  for (let index = 0; index < value.length; index++) {
+    const code = value.charCodeAt(index);
+    if (code < 0x80) continue;
+    else if (code < 0x800) length++;
+    else if (code >= 0xd800 && code <= 0xdbff) {
+      const next = value.charCodeAt(index + 1);
+      if (next >= 0xdc00 && next <= 0xdfff) {
+        length += 2;
+        index++;
+      } else {
+        if (strictUtf8)
+          throw new ProtoDecodeError(
+            "invalid_utf8",
+            `unpaired surrogate${fieldName ? ` in ${fieldName}` : ""}`,
+          );
+        length += 2;
+      }
+    } else if (code >= 0xdc00 && code <= 0xdfff) {
+      if (strictUtf8)
+        throw new ProtoDecodeError(
+          "invalid_utf8",
+          `unpaired surrogate${fieldName ? ` in ${fieldName}` : ""}`,
+        );
+      length += 2;
+    } else length += 2;
+  }
+  return length;
+};
+const wireType = (kind: ScalarKind): number =>
+  kind === "string" || kind === "bytes" || kind === "message"
+    ? 2
+    : kind === "fixed64" || kind === "sfixed64" || kind === "double"
+      ? 1
+      : kind === "fixed32" || kind === "sfixed32" || kind === "float"
+        ? 5
+        : 0;
+const isPackable = (kind: ScalarKind): boolean =>
+  kind !== "string" && kind !== "bytes" && kind !== "message";
+const zigzag = (value: bigint): bigint => (value << 1n) ^ (value >> 63n);
+const unzigzag = (value: bigint): bigint => (value >> 1n) ^ -(value & 1n);
+const asSigned = (value: bigint, bits: number): bigint =>
+  BigInt.asIntN(bits, value);
+const asUnsigned = (value: bigint, bits: number): bigint =>
+  BigInt.asUintN(bits, value);
+const toBigInt = (value: unknown, field: FieldSpec): bigint => {
+  if (typeof value === "string" && value.trim() === "")
+    throw new ProtoDecodeError("invalid_value", `empty string for ${field.name}`);
+  return BigInt(value as bigint | number | string | boolean);
+};
+const toNumber = (value: unknown, field: FieldSpec): number => {
+  if (typeof value === "string" && value.trim() === "")
+    throw new ProtoDecodeError("invalid_value", `empty string for ${field.name}`);
+  return Number(value);
+};
+const isDefaultValue = (field: FieldSpec, value: unknown): boolean => {
+  switch (field.kind) {
+    case "bool":
+      return value === false;
+    case "string":
+      return value === "";
+    case "bytes":
+      return value instanceof Uint8Array && value.length === 0;
+    case "enum":
+    case "int32":
+    case "sint32":
+    case "uint32":
+    case "fixed32":
+    case "sfixed32":
+    case "float":
+    case "double":
+      return value === 0;
+    case "int64":
+    case "sint64":
+    case "uint64":
+    case "fixed64":
+    case "sfixed64":
+      return value === 0n;
+    default:
+      return false;
+  }
+};
+const shouldSkip = (
+  field: FieldSpec,
+  value: unknown,
+  item: unknown,
+): boolean => {
+  if (item == null) return true;
+  if (
+    !field.oneof &&
+    (field.default !== undefined || field.defaultValue !== undefined) &&
+    typeof value === "object" &&
+    value !== null &&
+    !Object.hasOwn(value, field.name)
+  )
+    return true;
+  return (
+    field.explicit === false &&
+    !field.repeated &&
+    !field.map &&
+    !field.oneof &&
+    isDefaultValue(field, item)
+  );
+};
+const valueVarint = (field: FieldSpec, value: unknown): bigint => {
+  const n = typeof value === "bigint" ? value : toBigInt(value, field);
+  if (field.kind === "sint32" || field.kind === "sint64") return zigzag(n);
+  if (field.kind === "int32" || field.kind === "enum") return asUnsigned(n, 64);
+  if (field.kind === "int64" || field.kind === "uint64")
+    return asUnsigned(n, 64);
+  if (field.kind === "uint32") return asUnsigned(n, 32);
+  return n ? 1n : 0n;
+};
+const scalarBytes = (
+  field: FieldSpec,
+  value: unknown,
+  options: EncodeOptions,
+): Uint8Array => {
+  const type = wireType(field.kind);
+  if (type === 0) {
+    const bytes: number[] = [];
+    encodeVarint(valueVarint(field, value), bytes);
+    return Uint8Array.from(bytes);
+  }
+  if (type === 1) {
+    const out = new Uint8Array(8);
+    const view = new DataView(out.buffer);
+    if (field.kind === "double") view.setFloat64(0, toNumber(value, field), true);
+    else
+      view.setBigUint64(
+        0,
+        asUnsigned(toBigInt(value, field), 64),
+        true,
+      );
+    return out;
+  }
+  if (type === 5) {
+    const out = new Uint8Array(4);
+    const view = new DataView(out.buffer);
+    if (field.kind === "float") view.setFloat32(0, toNumber(value, field), true);
+    else view.setUint32(0, toNumber(value, field) >>> 0, true);
+    return out;
+  }
+  if (field.kind === "bytes") {
+    if (!(value instanceof Uint8Array))
+      throw new ProtoDecodeError("invalid_bytes", field.name);
+    return value;
+  }
+  if (field.kind === "string") {
+    const string = value as string;
+    utf8ByteLength(string, options.strictUtf8 !== false, field.name);
+    return encoder.encode(string);
+  }
+  if (!field.message)
+    throw new ProtoDecodeError(
+      "schema",
+      `missing message schema for ${field.name}`,
+    );
+  return field.message.encode(value as never, options);
+};
+const fieldLength = (
+  field: FieldSpec,
+  value: unknown,
+  options: EncodeOptions,
+): number => {
+  const tagBytes: number[] = [];
+  encodeVarint(BigInt((field.number << 3) | wireType(field.kind)), tagBytes);
+  const bytes = scalarBytes(field, value, options);
+  const lengthBytes: number[] = [];
+  if (wireType(field.kind) === 2)
+    encodeVarint(BigInt(bytes.length), lengthBytes);
+  return tagBytes.length + lengthBytes.length + bytes.length;
+};
+const writeField = (
+  out: Uint8Array,
+  at: number,
+  field: FieldSpec,
+  value: unknown,
+  options: EncodeOptions,
+): number => {
+  const tagBytes: number[] = [];
+  encodeVarint(BigInt((field.number << 3) | wireType(field.kind)), tagBytes);
+  out.set(tagBytes, at);
+  at += tagBytes.length;
+  const bytes = scalarBytes(field, value, options);
+  if (wireType(field.kind) === 2) {
+    const length: number[] = [];
+    encodeVarint(BigInt(bytes.length), length);
+    out.set(length, at);
+    at += length.length;
+  }
+  out.set(bytes, at);
+  return at + bytes.length;
+};
+const packedLength = (
+  field: FieldSpec,
+  values: readonly unknown[],
+  options: EncodeOptions,
+): number => {
+  const payload = values.reduce<number>(
+    (sum, value) => sum + scalarBytes(field, value, options).length,
+    0,
+  );
+  const tag: number[] = [];
+  const length: number[] = [];
+  encodeVarint(BigInt((field.number << 3) | 2), tag);
+  encodeVarint(BigInt(payload), length);
+  return tag.length + length.length + payload;
+};
+const writePacked = (
+  out: Uint8Array,
+  at: number,
+  field: FieldSpec,
+  values: readonly unknown[],
+  options: EncodeOptions,
+): number => {
+  const tag: number[] = [];
+  encodeVarint(BigInt((field.number << 3) | 2), tag);
+  out.set(tag, at);
+  at += tag.length;
+  const payload = values.reduce<number>(
+    (sum, value) => sum + scalarBytes(field, value, options).length,
+    0,
+  );
+  const length: number[] = [];
+  encodeVarint(BigInt(payload), length);
+  out.set(length, at);
+  at += length.length;
+  for (const value of values) {
+    const bytes = scalarBytes(field, value, options);
+    out.set(bytes, at);
+    at += bytes.length;
+  }
+  return at;
+};
+export const utf8Encoder = new TextEncoder();
+export const readByte = (
+  bytes: Uint8Array,
+  state: { offset: number },
+): number => {
+  const byte = bytes[state.offset++];
+  if (byte === undefined)
+    throw new ProtoDecodeError("eof", "truncated protobuf varint");
+  return byte;
+};
+export const readUint32Field = (
+  bytes: Uint8Array,
+  state: { offset: number },
+): number => {
+  let byte = readByte(bytes, state);
+  let value = byte & 127;
+  if (byte & 128) {
+    byte = readByte(bytes, state);
+    value |= (byte & 127) << 7;
+    if (byte & 128) {
+      byte = readByte(bytes, state);
+      value |= (byte & 127) << 14;
+      if (byte & 128) {
+        byte = readByte(bytes, state);
+        value |= (byte & 127) << 21;
+        if (byte & 128) {
+          byte = readByte(bytes, state);
+          if (byte > 15)
+            throw new ProtoDecodeError(
+              "varint_overflow",
+              "protobuf uint32 varint overflow",
+            );
+          value += (byte & 15) * 268435456;
+          if (byte & 128)
+            throw new ProtoDecodeError(
+              "varint_overflow",
+              "protobuf uint32 varint overflow",
+            );
+        }
+      }
+    }
+  }
+  return value >>> 0;
+};
+export const readUint64Field = (
+  bytes: Uint8Array,
+  state: { offset: number },
+): bigint => {
+  const byte = readByte(bytes, state);
+  if ((byte & 128) === 0) return BigInt(byte);
+  state.offset--;
+  return BigInt.asUintN(64, readVarint(bytes, state));
+};
+const lossyUtf8Decoder = new TextDecoder("utf-8", { ignoreBOM: true });
+const decodeString = (
+  bytes: Uint8Array,
+  start: number,
+  end: number,
+  report?: { invalidUtf8: number },
+): string => {
+  try {
+    return decodeUtf8(bytes, start, end);
+  } catch (error) {
+    if (
+      !report ||
+      !(error instanceof ProtoDecodeError) ||
+      error.code !== "invalid_utf8"
+    )
+      throw error;
+    const text = lossyUtf8Decoder.decode(bytes.subarray(start, end));
+    report.invalidUtf8 += text.split("�").length - 1;
+    return text;
+  }
+};
+export const readStringField = (
+  bytes: Uint8Array,
+  state: { offset: number },
+  report?: { invalidUtf8: number },
+): string => {
+  const length = readLength32(bytes, state);
+  const start = state.offset;
+  state.offset += length;
+  return decodeString(bytes, start, state.offset, report);
+};
+export const readPackedUint32Field = (
+  bytes: Uint8Array,
+  state: { offset: number },
+  out: number[],
+): void => {
+  const length = readLength32(bytes, state);
+  const end = state.offset + length;
+  while (state.offset < end) out.push(readUint32Field(bytes, state));
+  if (state.offset !== end)
+    throw new ProtoDecodeError("length", "invalid packed field");
+};
+export const readPackedUint64Field = (
+  bytes: Uint8Array,
+  state: { offset: number },
+  out: bigint[],
+): void => {
+  const length = readLength32(bytes, state);
+  const end = state.offset + length;
+  while (state.offset < end) out.push(readUint64Field(bytes, state));
+  if (state.offset !== end)
+    throw new ProtoDecodeError("length", "invalid packed field");
+};
+export const readPackedBoolField = (
+  bytes: Uint8Array,
+  state: { offset: number },
+  out: boolean[],
+): void => {
+  const length = readLength32(bytes, state);
+  const end = state.offset + length;
+  while (state.offset < end) out.push(readVarint(bytes, state) !== 0n);
+  if (state.offset !== end)
+    throw new ProtoDecodeError("length", "invalid packed field");
+};
+export const beginMessage = (
+  bytes: Uint8Array,
+  state: { offset: number },
+): number => {
+  const length = readLength32(bytes, state);
+  return state.offset + length;
+};
+function readValue(
+  bytes: Uint8Array,
+  state: { offset: number },
+  field: FieldSpec,
+  actual: number,
+  options: DecodeOptions,
+): unknown {
+  const expected = wireType(field.kind);
+  if (actual !== expected)
+    throw new ProtoDecodeError(
+      "wire_type",
+      `field ${field.name} expects wire type ${expected}, got ${actual}`,
+    );
+  if (actual === 0) {
+    const raw = readVarint(bytes, state);
+    const value =
+      field.kind === "sint32" || field.kind === "sint64" ? unzigzag(raw) : raw;
+    if (field.kind === "bool") return value !== 0n;
+    if (
+      field.kind === "int32" ||
+      field.kind === "sint32" ||
+      field.kind === "enum"
+    )
+      return Number(asSigned(value, 32));
+    if (field.kind === "int64" || field.kind === "sint64")
+      return asSigned(value, 64);
+    if (field.kind === "uint64") return asUnsigned(value, 64);
+    return Number(asUnsigned(value, 32));
+  }
+  if (actual === 2) {
+    const length = readLength32(bytes, state);
+    const start = state.offset;
+    state.offset += length;
+    if (field.kind === "bytes")
+      return options.bytes === "view"
+        ? bytes.subarray(start, state.offset)
+        : bytes.slice(start, state.offset);
+    if (field.kind === "string")
+      return decodeString(bytes, start, state.offset, options.report);
+    if (!field.message)
+      throw new ProtoDecodeError(
+        "schema",
+        `missing message schema for ${field.name}`,
+      );
+    return field.message.decode(bytes.subarray(start, state.offset), options);
+  }
+  if (actual === 1) {
+    if (state.offset + 8 > bytes.length)
+      throw new ProtoDecodeError("eof", "truncated fixed64");
+    const view = new DataView(bytes.buffer, bytes.byteOffset + state.offset, 8);
+    state.offset += 8;
+    return field.kind === "double"
+      ? view.getFloat64(0, true)
+      : field.kind === "sfixed64"
+        ? asSigned(view.getBigUint64(0, true), 64)
+        : view.getBigUint64(0, true);
+  }
+  if (state.offset + 4 > bytes.length)
+    throw new ProtoDecodeError("eof", "truncated fixed32");
+  const view = new DataView(bytes.buffer, bytes.byteOffset + state.offset, 4);
+  state.offset += 4;
+  return field.kind === "float"
+    ? view.getFloat32(0, true)
+    : field.kind === "sfixed32"
+      ? Number(asSigned(BigInt(view.getUint32(0, true)), 32))
+      : view.getUint32(0, true);
+}
+const isMergeable = (value: unknown): value is Record<string, unknown> =>
+  typeof value === "object" &&
+  value !== null &&
+  !(value instanceof Uint8Array) &&
+  !Array.isArray(value);
+export function mergeMessage<T>(base: T, incoming: unknown): T {
+  if (!isMergeable(base) || !isMergeable(incoming)) return incoming as T;
+  const out: Record<string, unknown> = { ...base };
+  for (const [key, value] of Object.entries(incoming)) {
+    const current = out[key];
+    if (Array.isArray(current) && Array.isArray(value))
+      out[key] = [...current, ...value];
+    else if (isMergeable(current) && isMergeable(value))
+      out[key] = mergeMessage(current, value);
+    else out[key] = value;
+  }
+  return out as T;
+}
+export const packBatch = (
+  messages: readonly Uint8Array[],
+): PackedProtoBatch => {
+  let total = 0;
+  for (const message of messages) total += message.length;
+  const buffer = new Uint8Array(total);
+  const offsets = new Uint32Array(messages.length + 1);
+  let at = 0;
+  messages.forEach((message, index) => {
+    buffer.set(message, at);
+    offsets[index] = at;
+    at += message.length;
+  });
+  offsets[messages.length] = at;
+  return { buffer, offsets };
+};
+export function createSchema<T extends object>(
+  specs: readonly FieldSpec[],
+): Schema<T> {
+  const byNumber = new Map(specs.map((field) => [field.number, field]));
+  const defaults: Record<string, unknown> = {};
+  for (const field of specs) {
+    const materializedDefault = field.default ?? field.defaultValue;
+    if (materializedDefault !== undefined)
+      defaults[field.name] = materializedDefault;
+  }
+  const mapKey = (
+    kind: ScalarKind,
+    key: string,
+  ): string | number | bigint | boolean => {
+    if (kind === "string") return key;
+    if (kind === "bool") {
+      if (key === "true") return true;
+      if (key === "false") return false;
+      throw new ProtoDecodeError("map_key", `invalid boolean map key ${key}`);
+    }
+    const signed =
+      kind === "int32" ||
+      kind === "sint32" ||
+      kind === "sfixed32" ||
+      kind === "int64" ||
+      kind === "sint64" ||
+      kind === "sfixed64";
+    const bits = kind.endsWith("64") ? 64 : 32;
+    if (!(signed ? /^-?(0|[1-9]\d*)$/ : /^(0|[1-9]\d*)$/).test(key))
+      throw new ProtoDecodeError("map_key", `invalid ${kind} map key ${key}`);
+    const value = BigInt(key);
+    const min = signed ? -(1n << BigInt(bits - 1)) : 0n;
+    const max = signed
+      ? (1n << BigInt(bits - 1)) - 1n
+      : (1n << BigInt(bits)) - 1n;
+    if (value < min || value > max)
+      throw new ProtoDecodeError(
+        "map_key",
+        `out-of-range ${kind} map key ${key}`,
+      );
+    return bits === 64 ? value : Number(value);
+  };
+  const defaultMapKey = (
+    kind: ScalarKind,
+  ): string | number | bigint | boolean => {
+    if (kind === "string") return "";
+    if (kind === "bool") return false;
+    return kind.endsWith("64") ? 0n : 0;
+  };
+  const entriesFor = (field: FieldSpec, item: unknown): readonly unknown[] => {
+    if (!field.map)
+      return field.repeated ? (item as readonly unknown[]) : [item];
+    if (!field.message || typeof item !== "object" || item === null)
+      throw new ProtoDecodeError(
+        "map",
+        `map field ${field.name} requires an entry schema`,
+      );
+    const keyKind =
+      field.mapKey ??
+      field.message.fields.find((entry) => entry.number === 1)?.kind;
+    if (!keyKind)
+      throw new ProtoDecodeError(
+        "map",
+        `map field ${field.name} requires a key kind`,
+      );
+    return Object.entries(item as Record<string, unknown>).map(
+      ([key, value]) => ({
+        key: mapKey(keyKind, key),
+        value,
+      }),
+    );
+  };
+  const encodedLength = (value: T, options: EncodeOptions = {}): number =>
+    specs.reduce<number>((total, field) => {
+      const item = field.oneof
+        ? (
+            (value as Record<string, unknown>)[field.oneof] as
+              { case?: string; value?: unknown } | undefined
+          )?.case === field.name
+          ? (
+              (value as Record<string, unknown>)[field.oneof] as {
+                value?: unknown;
+              }
+            ).value
+          : undefined
+        : (value as Record<string, unknown>)[field.name];
+      if (shouldSkip(field, value, item)) return total;
+      const values = entriesFor(field, item);
+      if (field.packed && field.repeated)
+        return total + packedLength(field, values, options);
+      return (
+        total +
+        values.reduce<number>(
+          (sum, entry) => sum + fieldLength(field, entry, options),
+          0,
+        )
+      );
+    }, 0);
+  const encode = (value: T, options: EncodeOptions = {}): Uint8Array => {
+    const out = new Uint8Array(encodedLength(value, options));
+    let at = 0;
+    for (const field of specs) {
+      const item = field.oneof
+        ? (
+            (value as Record<string, unknown>)[field.oneof] as
+              { case?: string; value?: unknown } | undefined
+          )?.case === field.name
+          ? (
+              (value as Record<string, unknown>)[field.oneof] as {
+                value?: unknown;
+              }
+            ).value
+          : undefined
+        : (value as Record<string, unknown>)[field.name];
+      if (shouldSkip(field, value, item)) continue;
+      const values = entriesFor(field, item);
+      if (field.packed && field.repeated) {
+        at = writePacked(out, at, field, values, options);
+        continue;
+      }
+      for (const entry of values)
+        at = writeField(out, at, field, entry, options);
+    }
+    return out;
+  };
+  const decode = (bytes: Uint8Array, options: DecodeOptions = {}): T => {
+    if (bytes.length > (options.maxBytes ?? 64 * 1024 * 1024))
+      throw new SizeLimitError();
+    const result: Record<string, unknown> = Object.keys(defaults).length
+      ? Object.create(defaults)
+      : {};
+    const state = { offset: 0 };
+    while (state.offset < bytes.length) {
+      const tagValue = readTag32(bytes, state);
+      const number = tagValue >>> 3;
+      const actual = tagValue & 7;
+      const field = byNumber.get(number);
+      if (!field) {
+        skip(bytes, state, actual as WireType, 0, options.maxDepth ?? 64);
+        continue;
+      }
+      if (
+        field.repeated &&
+        isPackable(field.kind) &&
+        actual === 2
+      ) {
+        const packedLengthBytes = readLength32(bytes, state);
+        const end = state.offset + packedLengthBytes;
+        while (state.offset < end) {
+          const item = readValue(
+            bytes,
+            state,
+            field,
+            wireType(field.kind),
+            options,
+          );
+          if (
+            field.kind === "enum" &&
+            field.closed &&
+            field.enumValues &&
+            !field.enumValues.includes(item as number)
+          )
+            continue;
+          const list = (result[field.name] as unknown[] | undefined) ?? [];
+          list.push(item);
+          result[field.name] = list;
+        }
+        if (state.offset !== end)
+          throw new ProtoDecodeError("length", "invalid packed field");
+      } else {
+        if (actual !== wireType(field.kind)) {
+          if (field.kind === "enum" && field.closed)
+            throw new ProtoDecodeError(
+              "wire_type",
+              `wire type mismatch for field ${field.name}: expected ${wireType(field.kind)}, got ${actual}`,
+            );
+          skip(bytes, state, actual as WireType, 0, options.maxDepth ?? 64);
+          continue;
+        }
+        const item = readValue(bytes, state, field, actual, options);
+        if (
+          field.kind === "enum" &&
+          field.closed &&
+          field.enumValues &&
+          !field.enumValues.includes(item as number)
+        )
+          continue;
+        if (field.oneof) {
+          result[field.oneof] = { case: field.name, value: item };
+        } else if (field.map) {
+          const entry = item as {
+            key?: string | number | bigint | boolean;
+            value?: unknown;
+          };
+          const map =
+            (result[field.name] as Record<string, unknown> | undefined) ?? {};
+          const keyKind =
+            field.mapKey ??
+            field.message?.fields.find((entry) => entry.number === 1)?.kind;
+          if (!keyKind)
+            throw new ProtoDecodeError(
+              "map",
+              `map field ${field.name} requires a key kind`,
+            );
+          map[String(entry.key ?? defaultMapKey(keyKind))] = entry.value;
+          result[field.name] = map;
+        } else if (field.repeated) {
+          const list = (result[field.name] as unknown[] | undefined) ?? [];
+          list.push(item);
+          result[field.name] = list;
+        } else if (field.kind === "message") {
+          result[field.name] = mergeMessage(result[field.name], item);
+        } else result[field.name] = item;
+      }
+    }
+    for (const field of specs) {
+      if (field.required && !Object.hasOwn(result, field.name))
+        throw new ProtoDecodeError(
+          "missing_required",
+          `missing required '${field.name}'`,
+        );
+    }
+    return result as T;
+  };
+  const select = <S>(
+    selectorFn: (fields: Selector<T>) => S,
+  ): Selection<ResolveSelection<S>> => {
+    const make = (
+      current: readonly FieldSpec[],
+      path: readonly number[],
+    ): unknown =>
+      new Proxy(
+        { path, __fieldRef: undefined },
+        {
+          get: (_target, property: string | symbol) => {
+            if (property === "path" || property === "__fieldRef")
+              return property === "path" ? path : undefined;
+            const field = current.find(
+              (candidate) => candidate.name === String(property),
+            );
+            return field
+              ? make(field.message?.fields ?? [], [...path, field.number])
+              : undefined;
+          },
+        },
+      );
+    const selected = selectorFn(make(specs, []) as Selector<T>);
+    const paths = Object.entries(selected as Record<string, unknown>).map(
+      ([name, value]) =>
+        [name, ...((value as FieldRef<unknown>).path ?? [])] as readonly [
+          string,
+          ...number[],
+        ],
+    );
+    return selection<ResolveSelection<S>>({ fields: specs, decode }, paths);
+  };
+  return { fields: specs, encode, decode, encodedLength, select };
+}
+export interface SpecializedCodec<T> {
+  encode(value: T, options?: EncodeOptions): Uint8Array;
+  decode(bytes: Uint8Array, options?: DecodeOptions): T;
+  encodedLength(value: T, options?: EncodeOptions): number;
+}
+export function specializedSchema<T extends object>(
+  specs: readonly FieldSpec[],
+  codec: SpecializedCodec<T>,
+): Schema<T> {
+  const select = <S>(
+    selectorFn: (fields: Selector<T>) => S,
+  ): Selection<ResolveSelection<S>> => {
+    const make = (
+      current: readonly FieldSpec[],
+      path: readonly number[],
+    ): unknown =>
+      new Proxy(
+        { path, __fieldRef: undefined },
+        {
+          get: (_target, property: string | symbol) => {
+            if (property === "path" || property === "__fieldRef")
+              return property === "path" ? path : undefined;
+            const field = current.find(
+              (candidate) => candidate.name === String(property),
+            );
+            return field
+              ? make(field.message?.fields ?? [], [...path, field.number])
+              : undefined;
+          },
+        },
+      );
+    const selected = selectorFn(make(specs, []) as Selector<T>);
+    const paths = Object.entries(selected as Record<string, unknown>).map(
+      ([name, value]) =>
+        [name, ...((value as FieldRef<unknown>).path ?? [])] as readonly [
+          string,
+          ...number[],
+        ],
+    );
+    return selection<ResolveSelection<S>>(
+      { fields: specs, decode: codec.decode },
+      paths,
+    );
+  };
+  return {
+    fields: specs,
+    encode: codec.encode,
+    decode: codec.decode,
+    encodedLength: codec.encodedLength,
+    select,
+  };
+}
+interface SelectionNode {
+  readonly fields: Map<number, SelectionField>;
+}
+
+interface SelectionField {
+  readonly field: FieldSpec;
+  readonly outputs: SelectionOutput[];
+  child?: SelectionNode;
+}
+
+interface SelectionOutput {
+  readonly name: string;
+  readonly repeated: boolean;
+  readonly merge: boolean;
+}
+
+const makeSelectionNode = (): SelectionNode => ({
+  fields: new Map(),
+});
+
+const setSelectedValue = (
+  result: Record<string, unknown>,
+  outputs: readonly SelectionOutput[],
+  value: unknown,
+): void => {
+  for (const output of outputs) {
+    if (output.repeated)
+      ((result[output.name] as unknown[] | undefined) ??
+        (result[output.name] = [])).push(
+        value,
+      );
+    else if (output.merge)
+      result[output.name] = mergeMessage(result[output.name], value);
+    else result[output.name] = value;
+  }
+};
+
+function decodeSelection(
+  bytes: Uint8Array,
+  node: SelectionNode,
+  options: DecodeOptions,
+  result: Record<string, unknown>,
+): Record<string, unknown> {
+  if (bytes.length > (options.maxBytes ?? 64 * 1024 * 1024))
+    throw new SizeLimitError();
+  const state = { offset: 0 };
+  while (state.offset < bytes.length) {
+    const tag = readTag32(bytes, state);
+    const number = tag >>> 3;
+    const actual = tag & 7;
+    const selected = node.fields.get(number);
+    if (!selected) {
+      skip(bytes, state, actual as WireType, 0, options.maxDepth ?? 64);
+      continue;
+    }
+    const { field } = selected;
+    if (
+      field.repeated &&
+      isPackable(field.kind) &&
+      actual === 2
+    ) {
+      const end = state.offset + readLength32(bytes, state);
+      while (state.offset < end)
+        setSelectedValue(
+          result,
+          selected.outputs,
+          readValue(bytes, state, field, wireType(field.kind), options),
+        );
+      if (state.offset !== end)
+        throw new ProtoDecodeError("length", "invalid packed field");
+      continue;
+    }
+    if (selected.child) {
+      if (actual !== 2) {
+        skip(bytes, state, actual as WireType, 0, options.maxDepth ?? 64);
+        continue;
+      }
+      if (!field.message)
+        throw new ProtoDecodeError(
+          "schema",
+          `missing message schema for ${field.name}`,
+        );
+      const length = readLength32(bytes, state);
+      const child = bytes.subarray(state.offset, state.offset + length);
+      state.offset += length;
+      if (selected.outputs.length > 0)
+        setSelectedValue(
+          result,
+          selected.outputs,
+          field.message.decode(child, options),
+        );
+      decodeSelection(child, selected.child, options, result);
+      continue;
+    }
+    if (actual !== wireType(field.kind)) {
+      skip(bytes, state, actual as WireType, 0, options.maxDepth ?? 64);
+      continue;
+    }
+    setSelectedValue(
+      result,
+      selected.outputs,
+      readValue(bytes, state, field, actual, options),
+    );
+  }
+  return result;
+}
+
+export function selection<T>(
+  schema: Pick<Schema<unknown>, "fields" | "decode">,
+  wanted: readonly (readonly [string, ...number[]])[],
+): Selection<T> {
+  const root = makeSelectionNode();
+  const names: string[] = [];
+  for (const [name, ...path] of wanted) {
+    names.push(name);
+    let node = root;
+    let fields = schema.fields;
+    let repeated = false;
+    for (let index = 0; index < path.length; index++) {
+      const field = fields.find((candidate) => candidate.number === path[index]);
+      if (!field) break;
+      let selected = node.fields.get(field.number);
+      if (!selected) {
+        selected = { field, outputs: [] };
+        node.fields.set(field.number, selected);
+      }
+      repeated ||= field.repeated === true;
+      if (index === path.length - 1) {
+        selected.outputs.push({
+          name,
+          repeated,
+          merge:
+            field.kind === "message" &&
+            field.repeated !== true &&
+            !field.map &&
+            !field.oneof,
+        });
+        continue;
+      }
+      if (!field.message) break;
+      selected.child ??= makeSelectionNode();
+      node = selected.child;
+      fields = field.message.fields;
+    }
+  }
+  const decode = (bytes: Uint8Array, options?: DecodeOptions): T => {
+    const result: Record<string, unknown> = {};
+    for (const name of names) result[name] = undefined;
+    return decodeSelection(bytes, root, options ?? {}, result) as T;
+  };
+  return {
+    decode,
+    decodeBatch: (batch, options) => {
+      const length = batch.offsets.length - 1;
+      const results = new Array<T>(length);
+      for (let index = 0; index < length; index++)
+        results[index] = decode(
+          batch.buffer.subarray(
+            batch.offsets[index]!,
+            batch.offsets[index + 1]!,
+          ),
+          options,
+        );
+      return results;
+    },
+  };
+}
+export function scan(
+  bytes: Uint8Array,
+  wanted: readonly number[],
+): FieldSlice[] {
+  const wantedSet = new Set(wanted);
+  return fields(bytes).filter((field) => wantedSet.has(field.number));
+}
+export function patch(
+  bytes: Uint8Array,
+  changes: ReadonlyMap<number, Uint8Array | null>,
+): Uint8Array {
+  const original = fields(bytes);
+  const seen = new Set<number>();
+  let size = 0;
+  for (const field of original) {
+    const replacement = changes.get(field.number);
+    if (replacement === null) continue;
+    size += (replacement ?? bytes.subarray(field.start, field.end)).length;
+    seen.add(field.number);
+  }
+  for (const [number, replacement] of changes)
+    if (replacement && !seen.has(number)) size += replacement.length;
+  const out = new Uint8Array(size);
+  let at = 0;
+  for (const field of original) {
+    const replacement = changes.get(field.number);
+    if (replacement === null) continue;
+    const chosen = replacement ?? bytes.subarray(field.start, field.end);
+    out.set(chosen, at);
+    at += chosen.length;
+  }
+  for (const [number, replacement] of changes)
+    if (replacement && !seen.has(number)) {
+      out.set(replacement, at);
+      at += replacement.length;
+    }
+  return out;
+}

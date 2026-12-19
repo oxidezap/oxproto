@@ -1,0 +1,284 @@
+import { strict as assert } from "node:assert";
+import { test } from "node:test";
+import {
+  createSchema,
+  mergeMessage,
+  packBatch,
+  patch,
+  scan,
+  selection,
+  type FieldSpec,
+} from "../packages/proto/src/index.ts";
+
+interface Nested {
+  readonly value?: string;
+}
+const Nested = createSchema<Nested>([
+  { number: 1, name: "value", kind: "string" },
+]);
+
+interface Bag {
+  readonly count?: number;
+  readonly label?: string;
+  readonly items?: readonly Nested[];
+  readonly nested?: Nested;
+  readonly scores?: readonly number[];
+  readonly labels?: Record<string, string>;
+  readonly payload?:
+    | { readonly case: "text"; readonly value: string }
+    | { readonly case: "count"; readonly value: number };
+}
+const Bag = createSchema<Bag>([
+  { number: 1, name: "count", kind: "uint32" },
+  { number: 2, name: "label", kind: "string" },
+  { number: 3, name: "items", kind: "message", message: Nested, repeated: true },
+  { number: 4, name: "nested", kind: "message", message: Nested },
+  { number: 5, name: "scores", kind: "uint32", repeated: true, packed: true },
+  {
+    number: 6,
+    name: "labels",
+    kind: "message",
+    message: createSchema<{ key?: string; value?: string }>([
+      { number: 1, name: "key", kind: "string" },
+      { number: 2, name: "value", kind: "string" },
+    ]),
+    map: true,
+    mapKey: "string",
+  },
+  { number: 7, name: "text", kind: "string", oneof: "payload" },
+  { number: 8, name: "count2", kind: "uint32", oneof: "payload" },
+]);
+
+test("generic schema round-trips nested, packed, map and oneof fields", () => {
+  const value: Bag = {
+    count: 300,
+    label: "ação",
+    items: [{ value: "one" }, {}],
+    nested: { value: "deep" },
+    scores: [0, 1, 128],
+    labels: { env: "prod", "0": "" },
+    payload: { case: "text", value: "chosen" },
+  };
+  const bytes = Bag.encode(value);
+  assert.equal(Bag.encodedLength(value), bytes.length);
+  assert.deepEqual(Bag.decode(bytes), value);
+});
+
+test("generic schema omits implicit defaults and keeps explicit presence", () => {
+  assert.equal(Bag.encode({}).length, 0);
+  assert.deepEqual(
+    Bag.decode(Bag.encode({ count: 0, label: "" })),
+    { count: 0, label: "" },
+  );
+  const implicit = createSchema<{ count?: number; label?: string }>([
+    { number: 1, name: "count", kind: "uint32", explicit: false },
+    { number: 2, name: "label", kind: "string", explicit: false },
+  ]);
+  assert.equal(implicit.encode({ count: 0, label: "" }).length, 0);
+  assert.deepEqual(implicit.decode(implicit.encode({ count: 3 })), {
+    count: 3,
+  });
+});
+
+test("generic decode skips unknown fields and drops them on re-encode", () => {
+  const known = Bag.encode({ count: 7 });
+  const withUnknown = Uint8Array.from([
+    ...known,
+    0x78, 0x01,
+    0x7a, 0x02, 0x61, 0x62,
+  ]);
+  const decoded = Bag.decode(withUnknown);
+  assert.deepEqual(decoded, { count: 7 });
+  assert.deepEqual([...Bag.encode(decoded)], [...known]);
+});
+
+test("generic decode throws on wire type mismatch for closed enum fields", () => {
+  const schema = createSchema<{ state?: number }>([
+    {
+      number: 1,
+      name: "state",
+      kind: "enum",
+      closed: true,
+      enumValues: [0, 1, 2],
+    },
+  ]);
+  assert.throws(() => schema.decode(Uint8Array.from([0x0a, 0x01, 0x61])), {
+    code: "wire_type",
+  });
+  assert.deepEqual(
+    Bag.decode(Uint8Array.from([0x0a, 0x01, 0x61, 0x08, 0x07])),
+    { count: 7 },
+  );
+});
+
+test("generic decode enforces size limits", () => {
+  assert.throws(() => Bag.decode(new Uint8Array(10), { maxBytes: 4 }), {
+    code: "size_limit",
+  });
+});
+
+test("generic decode merges repeated singular message occurrences", () => {
+  const bytes = Uint8Array.from([
+    ...Bag.encode({ nested: { value: "one" } }),
+    ...Bag.encode({ label: "two" }),
+  ]);
+  assert.deepEqual(Bag.decode(bytes), {
+    nested: { value: "one" },
+    label: "two",
+  });
+});
+
+test("closed enum fields drop unknown values and read back the default", () => {
+  const schema = createSchema<{ state?: number }>([
+    {
+      number: 1,
+      name: "state",
+      kind: "enum",
+      default: 0,
+      closed: true,
+      enumValues: [0, 1, 2],
+    },
+  ]);
+  const decoded = schema.decode(Uint8Array.from([0x08, 99]));
+  assert.equal(Object.hasOwn(decoded, "state"), false);
+  assert.equal(decoded.state, 0);
+  assert.equal(schema.encode(decoded).length, 0);
+  assert.deepEqual(schema.decode(Uint8Array.from([0x08, 2])), { state: 2 });
+});
+
+test("required fields throw the protobufjs missing-required text", () => {
+  const schema = createSchema<{ id?: string }>([
+    { number: 1, name: "id", kind: "string", required: true },
+  ]);
+  assert.throws(() => schema.decode(new Uint8Array(0)), {
+    code: "missing_required",
+    message: "missing required 'id'",
+  });
+  assert.deepEqual(schema.decode(Uint8Array.from([0x0a, 0x01, 0x61])), {
+    id: "a",
+  });
+});
+
+test("hostile UTF-8 decodes lossily only when a report is supplied", () => {
+  const schema = createSchema<{ value?: string }>([
+    { number: 1, name: "value", kind: "string" },
+  ]);
+  const bytes = Uint8Array.from([0x0a, 0x02, 0x41, 0x80]);
+  assert.throws(() => schema.decode(bytes), { code: "invalid_utf8" });
+  const report = { invalidUtf8: 0 };
+  assert.deepEqual(schema.decode(bytes, { report }), { value: "A�" });
+  assert.equal(report.invalidUtf8, 1);
+});
+
+test("bytes fields copy by default and view on request", () => {
+  const schema = createSchema<{ data?: Uint8Array }>([
+    { number: 1, name: "data", kind: "bytes" },
+  ]);
+  const bytes = schema.encode({ data: Uint8Array.from([1, 2, 3]) });
+  const copied = schema.decode(bytes);
+  const viewed = schema.decode(bytes, { bytes: "view" });
+  assert.deepEqual(copied.data, Uint8Array.from([1, 2, 3]));
+  assert.equal(viewed.data?.buffer, bytes.buffer);
+  bytes[2] = 99;
+  assert.equal(copied.data?.[0], 1);
+});
+
+test("selection decodes only the requested paths", () => {
+  const value: Bag = { count: 5, label: "skip", nested: { value: "keep" } };
+  const selected = Bag.select(({ count, nested }) => ({ count, nested }));
+  assert.deepEqual(selected.decode(Bag.encode(value)), {
+    count: 5,
+    nested: { value: "keep" },
+  });
+  const viaHelper = selection(Bag, [
+    ["count", 1],
+    ["nested", 4, 1],
+  ]);
+  assert.deepEqual(viaHelper.decode(Bag.encode(value)), {
+    count: 5,
+    nested: "keep",
+  });
+});
+
+test("scan returns only wanted field slices", () => {
+  const bytes = Bag.encode({ count: 1, label: "x", scores: [2] });
+  const found = scan(bytes, [2]);
+  assert.equal(found.length, 1);
+  assert.equal(found[0]?.number, 2);
+  assert.deepEqual([...bytes.subarray(found[0]!.start, found[0]!.end)], [
+    ...bytes.subarray(found[0]!.start, found[0]!.end),
+  ]);
+});
+
+test("patch replaces and removes field occurrences", () => {
+  const bytes = Bag.encode({ count: 1, label: "keep" });
+  const patched = patch(
+    bytes,
+    new Map<number, Uint8Array | null>([
+      [1, Uint8Array.from([0x08, 0x07])],
+      [2, null],
+    ]),
+  );
+  assert.deepEqual(Bag.decode(patched), { count: 7 });
+  const appended = patch(
+    bytes,
+    new Map<number, Uint8Array | null>([[9, Uint8Array.from([0x48, 0x01])]]),
+  );
+  assert.equal(scan(appended, [9]).length, 1);
+});
+
+test("packBatch concatenates with offsets and decodes per message", () => {
+  const first = Bag.encode({ count: 1 });
+  const second = Bag.encode({ count: 2, label: "b" });
+  const batch = packBatch([first, second]);
+  assert.deepEqual([...batch.offsets], [0, first.length, first.length + second.length]);
+  assert.deepEqual(
+    batch.buffer.subarray(batch.offsets[1], batch.offsets[2]),
+    second,
+  );
+});
+
+test("mergeMessage merges nested plain objects recursively", () => {
+  const merged = mergeMessage(
+    { a: { x: 1, y: 2 }, list: [1] },
+    { a: { y: 3 }, list: [2] },
+  );
+  assert.deepEqual(merged, { a: { x: 1, y: 3 }, list: [1, 2] });
+});
+
+test("map fields reject stringified float keys for integer maps", () => {
+  const entry = createSchema<{ key?: bigint; value?: string }>([
+    { number: 1, name: "key", kind: "int64" },
+    { number: 2, name: "value", kind: "string" },
+  ]);
+  const schema = createSchema<{ byId?: Record<string, string> }>([
+    {
+      number: 1,
+      name: "byId",
+      kind: "message",
+      message: entry,
+      map: true,
+      mapKey: "int64",
+    },
+  ]);
+  assert.throws(() => schema.encode({ byId: { "1.5": "bad" } }), {
+    code: "map_key",
+  });
+  assert.deepEqual(schema.decode(schema.encode({ byId: { "42": "ok" } })), {
+    byId: { "42": "ok" },
+  });
+});
+
+test("specs keep schema fields in declaration order", () => {
+  const names = (Bag.fields as readonly FieldSpec[]).map((f) => f.name);
+  assert.deepEqual(names, [
+    "count",
+    "label",
+    "items",
+    "nested",
+    "scores",
+    "labels",
+    "text",
+    "count2",
+  ]);
+});

@@ -1,0 +1,10 @@
+syntax = "proto3";
+
+enum Status {
+  STATUS_UNSPECIFIED = 0;
+  STATUS_READY = 1;
+}
+
+message Job {
+  Status status = 1;
+}

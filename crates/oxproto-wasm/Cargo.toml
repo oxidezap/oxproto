@@ -1,0 +1,14 @@
+[package]
+name = "oxproto-wasm"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "WASM arena scanner over oxproto-wire"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+test = false
+
+[dependencies]
+oxproto-wire = { path = "../oxproto-wire" }

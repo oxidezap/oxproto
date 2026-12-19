@@ -1,0 +1,197 @@
+{
+  "schema": "oxproto.bundle-size/v2",
+  "generatedAt": "2026-12-19T00:31:59.859Z",
+  "command": "npm run bundle-size",
+  "schemaFiles": [
+    "benches/fixtures/tiny.proto",
+    "benches/fixtures/bench.proto",
+    "benches/fixtures/whatsapp.proto"
+  ],
+  "bundler": {
+    "name": "esbuild",
+    "version": "0.28.2",
+    "options": {
+      "bundle": true,
+      "format": "esm",
+      "platform": "browser",
+      "target": "es2022",
+      "minify": true,
+      "treeShaking": true,
+      "legalComments": "none"
+    }
+  },
+  "compression": {
+    "gzip": {
+      "level": 9
+    },
+    "brotli": {
+      "quality": 11
+    }
+  },
+  "measurements": [
+    {
+      "name": "oxproto-speed-tiny",
+      "raw": 4612,
+      "gzip": 1926,
+      "brotli": 1755
+    },
+    {
+      "name": "oxproto-code-size-tiny",
+      "raw": 12364,
+      "gzip": 4503,
+      "brotli": 4116
+    },
+    {
+      "name": "oxproto-speed-medium",
+      "raw": 14097,
+      "gzip": 4740,
+      "brotli": 4311
+    },
+    {
+      "name": "oxproto-code-size-medium",
+      "raw": 12994,
+      "gzip": 4688,
+      "brotli": 4287
+    },
+    {
+      "name": "protobufjs",
+      "raw": 44719,
+      "gzip": 12872,
+      "brotli": 11616
+    },
+    {
+      "name": "buf-protobuf-es",
+      "raw": 65771,
+      "gzip": 17810,
+      "brotli": 15511
+    },
+    {
+      "name": "ts-proto",
+      "raw": 11932,
+      "gzip": 4076,
+      "brotli": 3700
+    },
+    {
+      "name": "protobuf-ts",
+      "raw": 32242,
+      "gzip": 9827,
+      "brotli": 8889
+    },
+    {
+      "name": "google-protobuf",
+      "raw": 243207,
+      "gzip": 41966,
+      "brotli": 35975
+    },
+    {
+      "name": "oxproto-speed-whatsapp",
+      "raw": 19472,
+      "gzip": 6712,
+      "brotli": 6070
+    },
+    {
+      "name": "oxproto-code-size-whatsapp",
+      "raw": 14059,
+      "gzip": 4993,
+      "brotli": 4563
+    },
+    {
+      "name": "protobufjs-whatsapp",
+      "raw": 54353,
+      "gzip": 14036,
+      "brotli": 12620
+    },
+    {
+      "name": "buf-protobuf-es-whatsapp",
+      "raw": 67263,
+      "gzip": 18650,
+      "brotli": 16249
+    },
+    {
+      "name": "ts-proto-whatsapp",
+      "raw": 21580,
+      "gzip": 5702,
+      "brotli": 5179
+    },
+    {
+      "name": "protobuf-ts-whatsapp",
+      "raw": 34181,
+      "gzip": 10367,
+      "brotli": 9350
+    },
+    {
+      "name": "google-protobuf-whatsapp",
+      "raw": 257419,
+      "gzip": 43631,
+      "brotli": 37492
+    }
+  ],
+  "generatedCode": [
+    {
+      "name": "oxproto-code_size-tiny",
+      "raw": 299,
+      "gzip": 213,
+      "brotli": 170,
+      "fixture": "tiny",
+      "optimize": "code_size"
+    },
+    {
+      "name": "oxproto-code_size-medium",
+      "raw": 1527,
+      "gzip": 446,
+      "brotli": 401,
+      "fixture": "medium",
+      "optimize": "code_size"
+    },
+    {
+      "name": "oxproto-speed-tiny",
+      "raw": 3471,
+      "gzip": 1177,
+      "brotli": 1063,
+      "fixture": "tiny",
+      "optimize": "speed"
+    },
+    {
+      "name": "oxproto-speed-medium",
+      "raw": 20716,
+      "gzip": 4209,
+      "brotli": 3742,
+      "fixture": "medium",
+      "optimize": "speed"
+    }
+  ],
+  "deltas": [
+    {
+      "name": "oxproto-code-size-medium-minus-tiny",
+      "from": "oxproto-code_size-tiny",
+      "to": "oxproto-code_size-medium",
+      "raw": 1228,
+      "gzip": 233,
+      "brotli": 231
+    },
+    {
+      "name": "oxproto-speed-medium-minus-tiny",
+      "from": "oxproto-speed-tiny",
+      "to": "oxproto-speed-medium",
+      "raw": 17245,
+      "gzip": 3032,
+      "brotli": 2679
+    },
+    {
+      "name": "oxproto-code-size-minus-speed-tiny",
+      "from": "oxproto-speed-tiny",
+      "to": "oxproto-code_size-tiny",
+      "raw": -3172,
+      "gzip": -964,
+      "brotli": -893
+    },
+    {
+      "name": "oxproto-code-size-minus-speed-medium",
+      "from": "oxproto-speed-medium",
+      "to": "oxproto-code_size-medium",
+      "raw": -19189,
+      "gzip": -3763,
+      "brotli": -3341
+    }
+  ]
+}
