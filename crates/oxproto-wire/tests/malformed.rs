@@ -184,7 +184,10 @@ fn skip_short_delimited_accepts_short_shapes_above_cutoff() {
 #[test]
 fn skip_short_delimited_rejects_other_shapes() {
     // varint and fixed wire types are never short-delimited skips
-    assert_eq!(oxproto_wire::skip_short_delimited(&[0x08, 0x01], 0, 0), None);
+    assert_eq!(
+        oxproto_wire::skip_short_delimited(&[0x08, 0x01], 0, 0),
+        None
+    );
     assert_eq!(oxproto_wire::skip_short_delimited(&[0x09, 0], 0, 0), None);
     // multi-byte length varint
     assert_eq!(
@@ -198,7 +201,10 @@ fn skip_short_delimited_rejects_other_shapes() {
     );
     // truncated tag varint
     assert_eq!(oxproto_wire::skip_short_delimited(&[0x82], 0, 0), None);
-    assert_eq!(oxproto_wire::skip_short_delimited(&[0x82, 0x81], 0, 0), None);
+    assert_eq!(
+        oxproto_wire::skip_short_delimited(&[0x82, 0x81], 0, 0),
+        None
+    );
     // field zero is not skippable
     assert_eq!(oxproto_wire::skip_short_delimited(&[0x02, 0], 0, 0), None);
     // offset past the end
@@ -260,13 +266,7 @@ fn varint_length_boundaries() {
     ] {
         assert_eq!(oxproto_wire::varint_length64(value), expected, "{value}");
     }
-    for (value, expected) in [
-        (0u32, 1),
-        (127, 1),
-        (128, 2),
-        (268435456, 5),
-        (u32::MAX, 5),
-    ] {
+    for (value, expected) in [(0u32, 1), (127, 1), (128, 2), (268435456, 5), (u32::MAX, 5)] {
         assert_eq!(oxproto_wire::varint_length(value), expected, "{value}");
     }
 }

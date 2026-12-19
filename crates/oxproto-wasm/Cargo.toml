@@ -8,7 +8,6 @@ description = "WASM arena scanner over oxproto-wire"
 
 [lib]
 crate-type = ["cdylib", "rlib"]
-test = false
 
 [dependencies]
 oxproto-wire = { path = "../oxproto-wire" }

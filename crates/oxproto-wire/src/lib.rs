@@ -109,9 +109,7 @@ pub fn skip_field(bytes: &[u8], offset: &mut usize, wire_type: u8) -> Result<(),
         }
         2 => {
             let length = read_length(bytes, offset)?;
-            *offset = offset
-                .checked_add(length as usize)
-                .ok_or(Error::Eof)?;
+            *offset = offset.checked_add(length as usize).ok_or(Error::Eof)?;
         }
         5 => {
             *offset = offset.checked_add(4).ok_or(Error::Eof)?;
@@ -157,10 +155,7 @@ pub fn skip_short_delimited(bytes: &[u8], offset: usize, cutoff: u32) -> Option<
     } else {
         let second = *bytes.get(offset + 1)?;
         if second < 128 {
-            (
-                u32::from(first & 127) | (u32::from(second & 127) << 7),
-                2,
-            )
+            (u32::from(first & 127) | (u32::from(second & 127) << 7), 2)
         } else {
             let third = *bytes.get(offset + 2)?;
             if third >= 128 {

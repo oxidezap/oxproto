@@ -105,8 +105,7 @@ pub unsafe extern "C" fn scan_batch(
         }
         let mut at = 0;
         while at < end {
-            if let Some(width) =
-                oxproto_wire::skip_short_delimited(&input[start..end], at, cutoff)
+            if let Some(width) = oxproto_wire::skip_short_delimited(&input[start..end], at, cutoff)
             {
                 at += width;
                 continue;
@@ -137,8 +136,7 @@ pub unsafe extern "C" fn scan_batch(
         let end = u32::from_le_bytes(input[next..next + 4].try_into().unwrap()) as usize;
         let mut at = 0;
         while at < end {
-            if let Some(width) =
-                oxproto_wire::skip_short_delimited(&input[start..end], at, cutoff)
+            if let Some(width) = oxproto_wire::skip_short_delimited(&input[start..end], at, cutoff)
             {
                 at += width;
                 continue;

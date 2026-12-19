@@ -1155,7 +1155,7 @@ fn emit_fast_codec(
             let value_ty = field_type(value_field, symbols, names);
             let value_tag = match value_kind {
                 Some(Type::String | Type::Bytes) => (2 << 3) | 2,
-                _ => (2 << 3) | 0,
+                _ => 2 << 3,
             };
             let value_read = match value_kind {
                 Some(Type::String) => "mapValue = readString(bytes, state);".to_string(),
@@ -1266,6 +1266,7 @@ fn emit_fast_codec(
     emit_decode_result(&props, message, out);
     out.push_str(&format!("export function encodedLength{name}(value: {name}, options: EncodeOptions = {{}}): number {{ const w = _wTake(); _w{name}(w, value, options); const length = w.p; _wpool = w.b; return length; }}\nexport function encode{name}(value: {name}, options: EncodeOptions = {{}}): Uint8Array {{ const w = _wTake(); _w{name}(w, value, options); return _wFinish(w); }}\nexport function decode{name}(bytes: Uint8Array): {name} {{ return _decodeRange{name}(bytes, {{ offset: 0 }}, bytes.length); }}\n\n"));
 }
+#[allow(clippy::too_many_arguments)]
 fn emit_message(
     message: &DescriptorProto,
     symbols: &HashMap<String, Symbol>,
@@ -2060,10 +2061,7 @@ fn emit_file(
     }
     // Scalar writers share the pooled length writer. Files without the fast
     // preamble gain a local copy only when they call it.
-    if has_specialized
-        && out.contains("_wVn(out, at, ")
-        && !out.contains("function _wVn")
-    {
+    if has_specialized && out.contains("_wVn(out, at, ") && !out.contains("function _wVn") {
         out = out.replace(
             "const _eTrunc = \"truncated protobuf varint\";\n",
             "const _eTrunc = \"truncated protobuf varint\";\nfunction _wVn(out: Uint8Array, at: number, n: number): number {\n  while (n >= 128) { out[at++] = (n & 127) | 128; n = Math.floor(n / 128); }\n  out[at++] = n;\n  return at;\n}\n",

@@ -42,11 +42,14 @@ jobs:
       - name: Format
         run: cargo fmt --all -- --check
 
+      # oxproto-wasm is a no_std cdylib that only links for wasm32, so the
+      # native clippy and test steps exclude it. The WASM job below builds
+      # and size-checks it for its real target.
       - name: Clippy
-        run: cargo clippy --workspace --all-targets -- -D warnings
+        run: cargo clippy --workspace --exclude oxproto-wasm --all-targets -- -D warnings
 
       - name: Tests
-        run: cargo test --workspace
+        run: cargo test --workspace --exclude oxproto-wasm
 
   wasm:
     name: WASM
@@ -110,6 +113,11 @@ jobs:
 
       - name: Install JS dependencies
         run: npm ci
+
+      # Bench adapters statically import generated competitor code from
+      # .cache/bench-generated, which a fresh checkout does not have yet.
+      - name: Generate bench adapters
+        run: npm run generate:bench
 
       - name: Build and typecheck
         run: npm run build && npm run typecheck
