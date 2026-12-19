@@ -2,6 +2,7 @@ import { strict as assert } from "node:assert";
 import { test } from "node:test";
 import {
   createSchema,
+  encodeVarint,
   mergeMessage,
   packBatch,
   patch,
@@ -283,6 +284,84 @@ test("high field numbers encode with canonical unsigned tags", () => {
   const bytes = schema.encode(value);
   assert.equal(schema.encodedLength(value), bytes.length);
   assert.deepEqual(schema.decode(bytes), value);
+});
+
+test("dense lookup handles the 4096 cutoff and map fallback beyond it", () => {
+  const dense = createSchema<{
+    a?: number;
+    packed?: readonly number[];
+    last?: string;
+  }>([
+    { number: 1, name: "a", kind: "uint32" },
+    { number: 4095, name: "packed", kind: "uint32", repeated: true, packed: true },
+    { number: 4096, name: "last", kind: "string" },
+  ]);
+  const value = { a: 7, packed: [1, 300], last: "end" };
+  const bytes = dense.encode(value);
+  assert.equal(dense.encodedLength(value), bytes.length);
+  assert.deepEqual(dense.decode(bytes), value);
+  const withMissing = Uint8Array.from([...bytes, 0x10, 0x05]);
+  assert.deepEqual(dense.decode(withMissing), value);
+
+  const sparse = createSchema<{ a?: number; far?: string }>([
+    { number: 1, name: "a", kind: "uint32" },
+    { number: 4097, name: "far", kind: "string" },
+  ]);
+  const sparseValue = { a: 9, far: "far" };
+  const sparseBytes = sparse.encode(sparseValue);
+  assert.equal(sparse.encodedLength(sparseValue), sparseBytes.length);
+  assert.deepEqual(sparse.decode(sparseBytes), sparseValue);
+  const sparseMissing = Uint8Array.from([...sparseBytes, 0x10, 0x05]);
+  assert.deepEqual(sparse.decode(sparseMissing), sparseValue);
+});
+
+test("packed and wrong wire types behave the same on both lookup paths", () => {
+  const packedDense = createSchema<{ packed?: readonly number[] }>([
+    { number: 4096, name: "packed", kind: "uint32", repeated: true, packed: true },
+  ]);
+  const unpackedDense = createSchema<{ packed?: readonly number[] }>([
+    { number: 4096, name: "packed", kind: "uint32", repeated: true },
+  ]);
+  assert.deepEqual(packedDense.decode(packedDense.encode({ packed: [1, 300] })), {
+    packed: [1, 300],
+  });
+  assert.deepEqual(packedDense.decode(unpackedDense.encode({ packed: [1, 2] })), {
+    packed: [1, 2],
+  });
+  const packedSparse = createSchema<{ packed?: readonly number[] }>([
+    { number: 4097, name: "packed", kind: "uint32", repeated: true, packed: true },
+  ]);
+  const unpackedSparse = createSchema<{ packed?: readonly number[] }>([
+    { number: 4097, name: "packed", kind: "uint32", repeated: true },
+  ]);
+  assert.deepEqual(packedSparse.decode(packedSparse.encode({ packed: [1, 300] })), {
+    packed: [1, 300],
+  });
+  assert.deepEqual(packedSparse.decode(unpackedSparse.encode({ packed: [1, 2] })), {
+    packed: [1, 2],
+  });
+
+  for (const [number, schema] of [
+    [
+      4096,
+      createSchema<{ state?: number }>([
+        { number: 4096, name: "state", kind: "enum", closed: true, enumValues: [0, 1, 2] },
+      ]),
+    ],
+    [
+      4097,
+      createSchema<{ state?: number }>([
+        { number: 4097, name: "state", kind: "enum", closed: true, enumValues: [0, 1, 2] },
+      ]),
+    ],
+  ] as const) {
+    const tag: number[] = [];
+    encodeVarint(BigInt((number << 3) | 2), tag);
+    assert.throws(
+      () => schema.decode(Uint8Array.from([...tag, 0x01, 0x61])),
+      { code: "wire_type" },
+    );
+  }
 });
 
 test("specs keep schema fields in declaration order", () => {
