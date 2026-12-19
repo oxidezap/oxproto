@@ -678,7 +678,7 @@ function readValue(
     state.offset += length;
     if (field.kind === "bytes")
       return options.bytes === "copy"
-        ? bytes.slice(start, state.offset)
+        ? new Uint8Array(bytes.subarray(start, state.offset))
         : bytes.subarray(start, state.offset);
     if (field.kind === "string")
       return decodeString(bytes, start, state.offset, options.report);

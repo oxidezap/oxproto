@@ -193,6 +193,10 @@ test("bytes fields view by default and copy on request", () => {
   bytes[2] = 99;
   assert.equal(viewed.data?.[0], 99);
   assert.equal(copied.data?.[0], 1);
+  const bufferInput = Buffer.from(schema.encode({ data: Uint8Array.from([1, 2, 3]) }));
+  const copiedFromBuffer = schema.decode(bufferInput, { bytes: "copy" });
+  bufferInput[2] = 77;
+  assert.equal(copiedFromBuffer.data?.[0], 1);
 });
 
 test("selection decodes only the requested paths", () => {
