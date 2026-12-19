@@ -540,9 +540,9 @@ const decodeString = (
   end: number,
   report?: { invalidUtf8: number },
 ): string => {
-  if (!report) return decodeUtf8(bytes, start, end);
+  if (!report) return decodeUtf8(bytes, start, end, true);
   try {
-    return decodeUtf8(bytes, start, end);
+    return decodeUtf8(bytes, start, end, true);
   } catch (error) {
     if (
       !report ||

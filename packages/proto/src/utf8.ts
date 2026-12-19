@@ -44,11 +44,21 @@ function decodeSlow(
   }
 }
 
-function decodeUtf8Range(
+export function decodeUtf8(
   bytes: Uint8Array,
   start: number,
   end: number,
+  trustedRange = false,
 ): string {
+  if (
+    !trustedRange &&
+    (!Number.isInteger(start) ||
+      !Number.isInteger(end) ||
+      start < 0 ||
+      end < start ||
+      end > bytes.length)
+  )
+    throw new ProtoDecodeError("eof", "invalid UTF-8 input range");
   if (end - start <= 32) {
     let value = "";
     let at = start;
@@ -74,22 +84,6 @@ function decodeUtf8Range(
   return decodeSlow(bytes, start, end);
 }
 
-export function decodeUtf8(
-  bytes: Uint8Array,
-  start: number,
-  end: number,
-): string {
-  if (
-    !Number.isInteger(start) ||
-    !Number.isInteger(end) ||
-    start < 0 ||
-    end < start ||
-    end > bytes.length
-  )
-    throw new ProtoDecodeError("eof", "invalid UTF-8 input range");
-  return decodeUtf8Range(bytes, start, end);
-}
-
 // Reads one length-delimited string field in a single call, so generated
 // decoders keep every string case to one runtime call.
 export function readString(
@@ -99,5 +93,5 @@ export function readString(
   const length = readLength32(bytes, state);
   const start = state.offset;
   state.offset += length;
-  return decodeUtf8Range(bytes, start, state.offset);
+  return decodeUtf8(bytes, start, state.offset, true);
 }
