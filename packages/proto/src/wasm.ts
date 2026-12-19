@@ -30,6 +30,30 @@ export function shouldUseWasmBatchScan(batch: { readonly buffer: Uint8Array; rea
   return batch.offsets.length - 1 >= WASM_SCAN_MIN_MESSAGES && batch.buffer.length >= WASM_SCAN_MIN_BYTES;
 }
 
+const shortDelimitedSkip = (
+  bytes: Uint8Array,
+  offset: number,
+  cutoff: number,
+): number | null => {
+  let tag = 0;
+  let at = offset;
+  for (let i = 0; i < 3; i++) {
+    const byte = bytes[at];
+    if (byte === undefined) return null;
+    at += 1;
+    tag |= (byte & 127) << (i * 7);
+    if ((byte & 128) === 0) break;
+    if (i === 2) return null;
+  }
+  if ((tag & 7) !== 2) return null;
+  const number = tag >>> 3;
+  if (number === 0 || number <= cutoff) return null;
+  const length = bytes[at];
+  if (length === undefined || length >= 128) return null;
+  const width = at - offset + 1 + length;
+  return offset + width <= bytes.length ? width : null;
+};
+
 export function scanBatchPortable(batch: { readonly buffer: Uint8Array; readonly offsets: Uint32Array }, wanted: readonly number[]): WasmScanResult {
   if (batch.offsets.length < 2) throw new RangeError("batch requires at least one message offset");
   const normalized = normalizeWanted(wanted);
@@ -42,7 +66,13 @@ export function scanBatchPortable(batch: { readonly buffer: Uint8Array; readonly
     const end = batch.offsets[message + 1]!;
     const bytes = batch.buffer.subarray(start, end);
     const state = { offset: 0 };
+    const cutoff = normalized.length ? normalized[normalized.length - 1]! : 0;
     while (state.offset < bytes.length) {
+      const skipped = shortDelimitedSkip(bytes, state.offset, cutoff);
+      if (skipped !== null) {
+        state.offset += skipped;
+        continue;
+      }
       const tag = readTag32(bytes, state);
       const number = tag >>> 3;
       const valueStart = state.offset;

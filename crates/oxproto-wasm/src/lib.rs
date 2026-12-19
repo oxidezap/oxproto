@@ -84,6 +84,7 @@ pub unsafe extern "C" fn scan_batch(
     }
     let input = unsafe { core::slice::from_raw_parts(input, input_len) };
     let wanted = unsafe { core::slice::from_raw_parts(wanted, wanted_len) };
+    let cutoff = wanted.last().copied().unwrap_or(0);
     let out = unsafe { core::slice::from_raw_parts_mut(output, output_len) };
     if input_len < 8 || output_len < 4 {
         return -2;
@@ -104,6 +105,12 @@ pub unsafe extern "C" fn scan_batch(
         }
         let mut at = 0;
         while at < end {
+            if let Some(width) =
+                oxproto_wire::skip_short_delimited(&input[start..end], at, cutoff)
+            {
+                at += width;
+                continue;
+            }
             let field = match next_field(&input[start..end], &mut at) {
                 Ok(Some(field)) => field,
                 Ok(None) => break,
@@ -130,6 +137,12 @@ pub unsafe extern "C" fn scan_batch(
         let end = u32::from_le_bytes(input[next..next + 4].try_into().unwrap()) as usize;
         let mut at = 0;
         while at < end {
+            if let Some(width) =
+                oxproto_wire::skip_short_delimited(&input[start..end], at, cutoff)
+            {
+                at += width;
+                continue;
+            }
             let field = match next_field(&input[start..end], &mut at) {
                 Ok(Some(field)) => field,
                 Ok(None) => break,

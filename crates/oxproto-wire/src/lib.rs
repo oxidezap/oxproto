@@ -146,6 +146,52 @@ pub fn next_field(bytes: &[u8], offset: &mut usize) -> Result<Option<Field>, Err
     }))
 }
 
+/// Width of a short length-delimited field at `offset` when its tag fits
+/// in three varint bytes, its length fits in one byte, and its field
+/// number is above `cutoff`. Returns `None` for every other shape so the
+/// caller can fall back to `next_field` and its exact error semantics.
+pub fn skip_short_delimited(bytes: &[u8], offset: usize, cutoff: u32) -> Option<usize> {
+    let first = *bytes.get(offset)?;
+    let (tag, tag_len): (u32, usize) = if first < 128 {
+        (u32::from(first), 1)
+    } else {
+        let second = *bytes.get(offset + 1)?;
+        if second < 128 {
+            (
+                u32::from(first & 127) | (u32::from(second & 127) << 7),
+                2,
+            )
+        } else {
+            let third = *bytes.get(offset + 2)?;
+            if third >= 128 {
+                return None;
+            }
+            (
+                u32::from(first & 127)
+                    | (u32::from(second & 127) << 7)
+                    | (u32::from(third & 127) << 14),
+                3,
+            )
+        }
+    };
+    if tag & 7 != 2 {
+        return None;
+    }
+    let number = tag >> 3;
+    if number == 0 || number <= cutoff {
+        return None;
+    }
+    let length = usize::from(*bytes.get(offset + tag_len)?);
+    if length >= 128 {
+        return None;
+    }
+    let width = tag_len + 1 + length;
+    if offset + width > bytes.len() {
+        return None;
+    }
+    Some(width)
+}
+
 pub fn varint_length(value: u32) -> usize {
     let value = u64::from(value);
     if value < 128 {

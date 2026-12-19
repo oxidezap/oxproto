@@ -151,3 +151,104 @@ fn deterministic_random_bytes_never_panic() {
         let _ = drain(&bytes);
     }
 }
+
+#[test]
+fn skip_short_delimited_accepts_short_shapes_above_cutoff() {
+    // field 16 (tag 0x82 0x01), length 3
+    assert_eq!(
+        oxproto_wire::skip_short_delimited(&[0x82, 0x01, 3, 9, 9, 9], 0, 2),
+        Some(6)
+    );
+    // field 100 (tag 0xa2 0x06), length 0, at a nonzero offset
+    assert_eq!(
+        oxproto_wire::skip_short_delimited(&[0x08, 0x01, 0xa2, 0x06, 0], 2, 2),
+        Some(3)
+    );
+    // field 300 (tag 0xe2 0x12), length 2
+    assert_eq!(
+        oxproto_wire::skip_short_delimited(&[0xe2, 0x12, 2, 9, 9], 0, 2),
+        Some(5)
+    );
+    // single-byte tag field 2 is at the cutoff boundary, not above it
+    assert_eq!(
+        oxproto_wire::skip_short_delimited(&[0x12, 2, 9, 9], 0, 2),
+        None
+    );
+    // single-byte tag above cutoff: field 16 needs two bytes, field 9 is one
+    assert_eq!(
+        oxproto_wire::skip_short_delimited(&[0x4a, 1, 9], 0, 2),
+        Some(3)
+    );
+}
+
+#[test]
+fn skip_short_delimited_rejects_other_shapes() {
+    // varint and fixed wire types are never short-delimited skips
+    assert_eq!(oxproto_wire::skip_short_delimited(&[0x08, 0x01], 0, 0), None);
+    assert_eq!(oxproto_wire::skip_short_delimited(&[0x09, 0], 0, 0), None);
+    // multi-byte length varint
+    assert_eq!(
+        oxproto_wire::skip_short_delimited(&[0x82, 0x01, 0x81, 0x01, 9], 0, 0),
+        None
+    );
+    // length running past the buffer
+    assert_eq!(
+        oxproto_wire::skip_short_delimited(&[0x82, 0x01, 5, 9], 0, 0),
+        None
+    );
+    // truncated tag varint
+    assert_eq!(oxproto_wire::skip_short_delimited(&[0x82], 0, 0), None);
+    assert_eq!(oxproto_wire::skip_short_delimited(&[0x82, 0x81], 0, 0), None);
+    // field zero is not skippable
+    assert_eq!(oxproto_wire::skip_short_delimited(&[0x02, 0], 0, 0), None);
+    // offset past the end
+    assert_eq!(oxproto_wire::skip_short_delimited(&[0x08], 5, 0), None);
+}
+
+#[test]
+fn fast_skip_scan_matches_plain_scan_on_random_payloads() {
+    let mut state: u32 = 0x9e37_79b9;
+    let mut next_byte = move || {
+        state ^= state << 13;
+        state ^= state >> 17;
+        state ^= state << 5;
+        (state >> 24) as u8
+    };
+    for _ in 0..2048 {
+        let len = (next_byte() % 96) as usize;
+        let bytes: Vec<u8> = (0..len).map(|_| next_byte()).collect();
+        let plain = drain(&bytes).map(|fields| {
+            fields
+                .into_iter()
+                .filter(|f| f.number == 1 || f.number == 2)
+                .map(|f| (f.number, f.value_start, f.end))
+                .collect::<Vec<_>>()
+        });
+        let fast = scan_with_fast_skip(&bytes).map(|fields| {
+            fields
+                .into_iter()
+                .filter(|f| f.number == 1 || f.number == 2)
+                .map(|f| (f.number, f.value_start, f.end))
+                .collect::<Vec<_>>()
+        });
+        assert_eq!(plain, fast);
+    }
+}
+
+fn scan_with_fast_skip(bytes: &[u8]) -> Result<Vec<oxproto_wire::Field>, oxproto_wire::Error> {
+    let mut offset = 0;
+    let mut fields = Vec::new();
+    loop {
+        match oxproto_wire::skip_short_delimited(bytes, offset, 2) {
+            Some(width) => offset += width,
+            None => match oxproto_wire::next_field(bytes, &mut offset)? {
+                Some(field) => fields.push(field),
+                None => break,
+            },
+        }
+        if offset >= bytes.len() {
+            break;
+        }
+    }
+    Ok(fields)
+}

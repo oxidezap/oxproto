@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import {
   createSchema,
+  fields,
   packBatch,
   type FieldSpec,
 } from "../packages/proto/src/index.ts";
@@ -97,6 +98,43 @@ test("wasm scan helpers reject empty batches and field zero", async () => {
   const batch = packBatch([Item.encode({ id: 1 })]);
   assert.throws(() => scanBatchWasm(wasm, batch, [0]), RangeError);
   assert.throws(() => scanBatchPortable(batch, [0]), RangeError);
+});
+
+test("scanners skip unknown-heavy payloads identically to fields()", async () => {
+  const encodeVarintForTest = (value: number): number[] => {
+    const out: number[] = [];
+    let current = value;
+    while (current >= 128) {
+      out.push((current & 127) | 128);
+      current = Math.floor(current / 128);
+    }
+    out.push(current);
+    return out;
+  };
+  const parts = [0x08, 42];
+  for (let n = 100; n < 300; n++)
+    parts.push(...encodeVarintForTest((n << 3) | 2), 3, 1, 2, 3);
+  parts.push(0x12, 2, 0x68, 0x69);
+  const message = Uint8Array.from(parts);
+  const batch = packBatch(Array.from({ length: 8 }, () => message));
+  const expected: number[] = [];
+  let headerLength = 4 + batch.offsets.byteLength;
+  for (let index = 0; index < 8; index++) {
+    const start = batch.offsets[index]!;
+    for (const slice of fields(message)) {
+      if (slice.number === 1 || slice.number === 2)
+        expected.push(
+          slice.number,
+          headerLength + start + slice.valueStart,
+          headerLength + start + slice.end,
+        );
+    }
+  }
+  const portable = scanBatchPortable(batch, [1, 2]);
+  assert.deepEqual([...portable.records], expected);
+  const wasm = await loadWasm(wasmBytes);
+  const viaWasm = scanBatchWasm(wasm, batch, [1, 2]);
+  assert.deepEqual([...viaWasm.records], expected);
 });
 
 test("specs used by the wasm scanner keep wire identifiers stable", () => {
