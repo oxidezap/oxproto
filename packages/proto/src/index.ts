@@ -1130,6 +1130,7 @@ export function specializedSchema<T extends object>(
 }
 interface SelectionNode {
   readonly fields: Map<number, SelectionField>;
+  dense: (SelectionField | undefined)[] | null;
 }
 
 interface SelectionField {
@@ -1146,7 +1147,22 @@ interface SelectionOutput {
 
 const makeSelectionNode = (): SelectionNode => ({
   fields: new Map(),
+  dense: null,
 });
+
+const finalizeSelectionNode = (node: SelectionNode): void => {
+  let max = -1;
+  for (const fieldNumber of node.fields.keys())
+    if (fieldNumber > max) max = fieldNumber;
+  if (max >= 0 && max <= 1024) {
+    const dense: (SelectionField | undefined)[] = new Array(max + 1);
+    for (const [fieldNumber, selected] of node.fields)
+      dense[fieldNumber] = selected;
+    node.dense = dense;
+  }
+  for (const selected of node.fields.values())
+    if (selected.child) finalizeSelectionNode(selected.child);
+};
 
 const setSelectedValue = (
   result: Record<string, unknown>,
@@ -1167,18 +1183,20 @@ const setSelectedValue = (
 
 function decodeSelection(
   bytes: Uint8Array,
+  start: number,
+  rangeEnd: number,
   node: SelectionNode,
   options: DecodeOptions,
   result: Record<string, unknown>,
 ): Record<string, unknown> {
-  if (bytes.length > (options.maxBytes ?? 64 * 1024 * 1024))
-    throw new SizeLimitError();
-  const state = { offset: 0 };
-  while (state.offset < bytes.length) {
+  const state = { offset: start };
+  while (state.offset < rangeEnd) {
     const tag = readTag32(bytes, state);
     const number = tag >>> 3;
     const actual = tag & 7;
-    const selected = node.fields.get(number);
+    const selected = node.dense
+      ? node.dense[number]
+      : node.fields.get(number);
     if (!selected) {
       skip(bytes, state, actual as WireType, 0, options.maxDepth ?? 64);
       continue;
@@ -1190,12 +1208,20 @@ function decodeSelection(
       actual === 2
     ) {
       const end = state.offset + readLength32(bytes, state);
-      while (state.offset < end)
-        setSelectedValue(
-          result,
-          selected.outputs,
-          readValue(bytes, state, field, wireType(field.kind), wireType(field.kind), options),
+      while (state.offset < end) {
+        const item = readValue(
+          bytes,
+          state,
+          field,
+          wireType(field.kind),
+          wireType(field.kind),
+          options,
         );
+        const outputs = selected.outputs;
+        if (outputs.length === 1 && !outputs[0]!.repeated && !outputs[0]!.merge)
+          result[outputs[0]!.name] = item;
+        else setSelectedValue(result, outputs, item);
+      }
       if (state.offset !== end)
         throw new ProtoDecodeError("length", "invalid packed field");
       continue;
@@ -1211,27 +1237,46 @@ function decodeSelection(
           `missing message schema for ${field.name}`,
         );
       const length = readLength32(bytes, state);
-      const child = bytes.subarray(state.offset, state.offset + length);
+      const childStart = state.offset;
       state.offset += length;
       if (selected.outputs.length > 0)
         setSelectedValue(
           result,
           selected.outputs,
-          field.message.decode(child, options),
+          field.message.decode(
+            bytes.subarray(childStart, childStart + length),
+            options,
+          ),
         );
-      decodeSelection(child, selected.child, options, result);
+      decodeSelection(
+        bytes,
+        childStart,
+        childStart + length,
+        selected.child,
+        options,
+        result,
+      );
       continue;
     }
     if (actual !== wireType(field.kind)) {
       skip(bytes, state, actual as WireType, 0, options.maxDepth ?? 64);
       continue;
     }
-    setSelectedValue(
-      result,
-      selected.outputs,
-      readValue(bytes, state, field, actual, wireType(field.kind), options),
+    const value = readValue(
+      bytes,
+      state,
+      field,
+      actual,
+      wireType(field.kind),
+      options,
     );
+    const outputs = selected.outputs;
+    if (outputs.length === 1 && !outputs[0]!.repeated && !outputs[0]!.merge)
+      result[outputs[0]!.name] = value;
+    else setSelectedValue(result, outputs, value);
   }
+  if (state.offset !== rangeEnd)
+    throw new ProtoDecodeError("length", "invalid message length");
   return result;
 }
 
@@ -1273,22 +1318,32 @@ export function selection<T>(
       fields = field.message.fields;
     }
   }
-  const decode = (bytes: Uint8Array, options?: DecodeOptions): T => {
+  finalizeSelectionNode(root);
+  const decodeRange = (
+    bytes: Uint8Array,
+    start: number,
+    end: number,
+    options?: DecodeOptions,
+  ): T => {
+    const resolved = options ?? {};
+    if (end - start > (resolved.maxBytes ?? 64 * 1024 * 1024))
+      throw new SizeLimitError();
     const result: Record<string, unknown> = {};
     for (const name of names) result[name] = undefined;
-    return decodeSelection(bytes, root, options ?? {}, result) as T;
+    return decodeSelection(bytes, start, end, root, resolved, result) as T;
   };
+  const decode = (bytes: Uint8Array, options?: DecodeOptions): T =>
+    decodeRange(bytes, 0, bytes.length, options);
   return {
     decode,
     decodeBatch: (batch, options) => {
       const length = batch.offsets.length - 1;
       const results = new Array<T>(length);
       for (let index = 0; index < length; index++)
-        results[index] = decode(
-          batch.buffer.subarray(
-            batch.offsets[index]!,
-            batch.offsets[index + 1]!,
-          ),
+        results[index] = decodeRange(
+          batch.buffer,
+          batch.offsets[index]!,
+          batch.offsets[index + 1]!,
           options,
         );
       return results;

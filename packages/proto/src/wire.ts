@@ -88,9 +88,27 @@ export function skip(
 ): void {
   if (depth > maxDepth) throw new RecursionLimitError();
   switch (type) {
-    case 0:
-      readVarint(bytes, state);
+    case 0: {
+      let shift = 0;
+      for (;;) {
+        const byte = bytes[state.offset++];
+        if (byte === undefined)
+          throw new ProtoDecodeError("eof", "truncated protobuf varint");
+        if (shift === 63 && byte > 1)
+          throw new ProtoDecodeError(
+            "varint_overflow",
+            "protobuf varint overflow",
+          );
+        if ((byte & 128) === 0) break;
+        shift += 7;
+        if (shift > 63)
+          throw new ProtoDecodeError(
+            "varint_overflow",
+            "protobuf varint overflow",
+          );
+      }
       return;
+    }
     case 1:
       state.offset += 8;
       break;
