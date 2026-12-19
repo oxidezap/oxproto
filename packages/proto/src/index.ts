@@ -1167,14 +1167,14 @@ const setSelectedValue = (
 
 function decodeSelection(
   bytes: Uint8Array,
+  start: number,
+  rangeEnd: number,
   node: SelectionNode,
   options: DecodeOptions,
   result: Record<string, unknown>,
 ): Record<string, unknown> {
-  if (bytes.length > (options.maxBytes ?? 64 * 1024 * 1024))
-    throw new SizeLimitError();
-  const state = { offset: 0 };
-  while (state.offset < bytes.length) {
+  const state = { offset: start };
+  while (state.offset < rangeEnd) {
     const tag = readTag32(bytes, state);
     const number = tag >>> 3;
     const actual = tag & 7;
@@ -1211,15 +1211,25 @@ function decodeSelection(
           `missing message schema for ${field.name}`,
         );
       const length = readLength32(bytes, state);
-      const child = bytes.subarray(state.offset, state.offset + length);
+      const childStart = state.offset;
       state.offset += length;
       if (selected.outputs.length > 0)
         setSelectedValue(
           result,
           selected.outputs,
-          field.message.decode(child, options),
+          field.message.decode(
+            bytes.subarray(childStart, childStart + length),
+            options,
+          ),
         );
-      decodeSelection(child, selected.child, options, result);
+      decodeSelection(
+        bytes,
+        childStart,
+        childStart + length,
+        selected.child,
+        options,
+        result,
+      );
       continue;
     }
     if (actual !== wireType(field.kind)) {
@@ -1273,22 +1283,31 @@ export function selection<T>(
       fields = field.message.fields;
     }
   }
-  const decode = (bytes: Uint8Array, options?: DecodeOptions): T => {
+  const decodeRange = (
+    bytes: Uint8Array,
+    start: number,
+    end: number,
+    options?: DecodeOptions,
+  ): T => {
+    const resolved = options ?? {};
+    if (end - start > (resolved.maxBytes ?? 64 * 1024 * 1024))
+      throw new SizeLimitError();
     const result: Record<string, unknown> = {};
     for (const name of names) result[name] = undefined;
-    return decodeSelection(bytes, root, options ?? {}, result) as T;
+    return decodeSelection(bytes, start, end, root, resolved, result) as T;
   };
+  const decode = (bytes: Uint8Array, options?: DecodeOptions): T =>
+    decodeRange(bytes, 0, bytes.length, options);
   return {
     decode,
     decodeBatch: (batch, options) => {
       const length = batch.offsets.length - 1;
       const results = new Array<T>(length);
       for (let index = 0; index < length; index++)
-        results[index] = decode(
-          batch.buffer.subarray(
-            batch.offsets[index]!,
-            batch.offsets[index + 1]!,
-          ),
+        results[index] = decodeRange(
+          batch.buffer,
+          batch.offsets[index]!,
+          batch.offsets[index + 1]!,
           options,
         );
       return results;
