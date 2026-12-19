@@ -228,7 +228,7 @@ const valueVarint = (field: FieldSpec, value: unknown): bigint => {
   if (field.kind === "uint32") return asUnsigned(n, 32);
   return n ? 1n : 0n;
 };
-interface EncodeWriter {
+export interface EncodeWriter {
   b: Uint8Array;
   p: number;
 }
@@ -238,6 +238,12 @@ type EncodeIntoFn = (
   options: EncodeOptions,
 ) => void;
 const encodeIntoRegistry = new WeakMap<object, EncodeIntoFn>();
+export function registerEncodeInto<T>(
+  schema: object,
+  encodeInto: (w: EncodeWriter, value: T, options?: EncodeOptions) => void,
+): void {
+  encodeIntoRegistry.set(schema, encodeInto as unknown as EncodeIntoFn);
+}
 let encodePool: Uint8Array | null = null;
 const ensureWriter = (w: EncodeWriter, extra: number): void => {
   if (w.p + extra > w.b.length) {
@@ -1008,6 +1014,7 @@ export interface SpecializedCodec<T> {
   encode(value: T, options?: EncodeOptions): Uint8Array;
   decode(bytes: Uint8Array, options?: DecodeOptions): T;
   encodedLength(value: T, options?: EncodeOptions): number;
+  encodeInto?: (w: EncodeWriter, value: T, options?: EncodeOptions) => void;
 }
 export function specializedSchema<T extends object>(
   specs: readonly FieldSpec[],
@@ -1048,13 +1055,19 @@ export function specializedSchema<T extends object>(
       paths,
     );
   };
-  return {
+  const schema: Schema<T> = {
     fields: specs,
     encode: codec.encode,
     decode: codec.decode,
     encodedLength: codec.encodedLength,
     select,
   };
+  if (codec.encodeInto)
+    encodeIntoRegistry.set(
+      schema,
+      codec.encodeInto as unknown as EncodeIntoFn,
+    );
+  return schema;
 }
 interface SelectionNode {
   readonly fields: Map<number, SelectionField>;

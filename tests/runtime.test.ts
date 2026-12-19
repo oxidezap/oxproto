@@ -8,6 +8,7 @@ import {
   patch,
   scan,
   selection,
+  specializedSchema,
   type FieldSpec,
 } from "../packages/proto/src/index.ts";
 
@@ -384,6 +385,45 @@ test("nested fallback encode does not reuse the parent buffer", () => {
   const second = parent.encode(value);
   assert.deepEqual([...second], [...first]);
   assert.deepEqual(parent.decode(second), value);
+});
+
+test("specialized nested schemas encode into the parent buffer", () => {
+  const genericChild = createSchema<{ value?: string }>([
+    { number: 1, name: "value", kind: "string" },
+  ]);
+  let calls = 0;
+  const child = specializedSchema<{ value?: string }>(
+    [{ number: 1, name: "value", kind: "string" }],
+    {
+      encode: (value) => genericChild.encode(value),
+      decode: (bytes) => genericChild.decode(bytes),
+      encodedLength: (value) => genericChild.encodedLength(value),
+      encodeInto: (w, value) => {
+        calls += 1;
+        const encoded = new TextEncoder().encode(value.value ?? "");
+        w.b[w.p++] = 0x0a;
+        w.b[w.p++] = encoded.length;
+        w.b.set(encoded, w.p);
+        w.p += encoded.length;
+      },
+    },
+  );
+  const parent = createSchema<{
+    a?: number;
+    b?: string;
+    child?: { value?: string };
+  }>([
+    { number: 1, name: "a", kind: "uint32" },
+    { number: 2, name: "child", kind: "message", message: child },
+    { number: 3, name: "b", kind: "string" },
+  ]);
+  const value = { a: 305419896, child: { value: "nested" }, b: "tail" };
+  const first = parent.encode(value);
+  assert.equal(calls, 1);
+  assert.deepEqual(parent.decode(first), value);
+  const second = parent.encode(value);
+  assert.deepEqual([...second], [...first]);
+  assert.equal(calls, 2);
 });
 
 test("specs keep schema fields in declaration order", () => {

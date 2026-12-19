@@ -1565,9 +1565,15 @@ fn emit_message(
         ));
     }
     if shelled {
-        out.push_str(&format!(
-            "], {{ encode: encode{name}, decode: decode{name}, encodedLength: encodedLength{name} }});\n\n"
-        ));
+        if fast {
+            out.push_str(&format!(
+                "], {{ encode: encode{name}, decode: decode{name}, encodedLength: encodedLength{name}, encodeInto: (w, value, options) => _w{name}(w, value, options ?? {{}}) }});\n\n"
+            ));
+        } else {
+            out.push_str(&format!(
+                "], {{ encode: encode{name}, decode: decode{name}, encodedLength: encodedLength{name} }});\n\n"
+            ));
+        }
     } else {
         out.push_str("]);\n\n");
     }
@@ -1579,6 +1585,12 @@ fn emit_message(
             "export const {} = {{ ...{}Schema, encode: encode{}, decode: decode{}, encodedLength: encodedLength{} }};\n\n",
             name, name, name, name, name
         ));
+        if fast {
+            out.push_str(&format!(
+                "registerEncodeInto({}, (w, value: {}, options) => _w{}(w, value, options ?? {{}}));\n\n",
+                name, name, name
+            ));
+        }
     }
 }
 fn collect(
@@ -2090,6 +2102,7 @@ fn emit_file(
         ("utf8ByteLength", "utf8ByteLength("),
         ("writeUtf8", "writeUtf8("),
         ("readString", "readString(bytes"),
+        ("registerEncodeInto", "registerEncodeInto("),
     ] {
         if out.contains(call) {
             bindings.push(binding);
