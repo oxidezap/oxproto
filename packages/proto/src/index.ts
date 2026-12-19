@@ -850,11 +850,14 @@ export function createSchema<T extends object>(
     }
   }
   const defaults: Record<string, unknown> = {};
+  let hasRequired = false;
   for (const field of specs) {
     const materializedDefault = field.default ?? field.defaultValue;
     if (materializedDefault !== undefined)
       defaults[field.name] = materializedDefault;
+    if (field.required) hasRequired = true;
   }
+  const hasDefaults = Object.keys(defaults).length > 0;
   const mapKey = (
     kind: ScalarKind,
     key: string,
@@ -1000,7 +1003,7 @@ export function createSchema<T extends object>(
     rangeEnd: number,
     options: DecodeOptions,
   ): T => {
-    const result: Record<string, unknown> = Object.keys(defaults).length
+    const result: Record<string, unknown> = hasDefaults
       ? Object.create(defaults)
       : {};
     const state = { offset: start };
@@ -1095,13 +1098,14 @@ export function createSchema<T extends object>(
     }
     if (state.offset !== rangeEnd)
       throw new ProtoDecodeError("length", "invalid message length");
-    for (const field of specs) {
-      if (field.required && !Object.hasOwn(result, field.name))
-        throw new ProtoDecodeError(
-          "missing_required",
-          `missing required '${field.name}'`,
-        );
-    }
+    if (hasRequired)
+      for (const field of specs) {
+        if (field.required && !Object.hasOwn(result, field.name))
+          throw new ProtoDecodeError(
+            "missing_required",
+            `missing required '${field.name}'`,
+          );
+      }
     return result as T;
   };
   const decode = (bytes: Uint8Array, options: DecodeOptions = {}): T => {
