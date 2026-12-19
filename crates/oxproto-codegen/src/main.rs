@@ -1567,7 +1567,7 @@ fn emit_message(
     if shelled {
         if fast {
             out.push_str(&format!(
-                "], {{ encode: encode{name}, decode: decode{name}, encodedLength: encodedLength{name}, encodeInto: (w, value, options) => _w{name}(w, value, options ?? {{}}) }});\n\n"
+                "], {{ encode: encode{name}, decode: decode{name}, encodedLength: encodedLength{name}, encodeInto: (w, value, options) => _w{name}(w, value, options ?? {{}}), decodeRange: (bytes, start, end) => _decodeRange{name}(bytes, {{ offset: start }}, end) }});\n\n"
             ));
         } else {
             out.push_str(&format!(
@@ -1589,6 +1589,10 @@ fn emit_message(
             out.push_str(&format!(
                 "registerEncodeInto({}, (w, value: {}, options) => _w{}(w, value, options ?? {{}}));\n\n",
                 name, name, name
+            ));
+            out.push_str(&format!(
+                "registerRangeDecode({}, (bytes, start, end) => _decodeRange{}(bytes, {{ offset: start }}, end));\n\n",
+                name, name
             ));
         }
     }
@@ -2103,6 +2107,7 @@ fn emit_file(
         ("writeUtf8", "writeUtf8("),
         ("readString", "readString(bytes"),
         ("registerEncodeInto", "registerEncodeInto("),
+        ("registerRangeDecode", "registerRangeDecode("),
     ] {
         if out.contains(call) {
             bindings.push(binding);

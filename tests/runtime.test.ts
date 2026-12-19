@@ -479,6 +479,61 @@ test("generated spread schemas encode into a generic parent buffer", () => {
   assert.deepEqual(parent.decode(bytes), value);
 });
 
+test("generic parents decode specialized children by range", () => {
+  const genericChild = createSchema<{ value?: string }>([
+    { number: 1, name: "value", kind: "string" },
+  ]);
+  let calls = 0;
+  const child = specializedSchema<{ value?: string }>(
+    [{ number: 1, name: "value", kind: "string" }],
+    {
+      encode: (value) => genericChild.encode(value),
+      decode: (bytes) => genericChild.decode(bytes),
+      encodedLength: (value) => genericChild.encodedLength(value),
+      decodeRange: (bytes, start, end) => {
+        calls += 1;
+        return genericChild.decode(bytes.subarray(start, end));
+      },
+    },
+  );
+  const parent = createSchema<{ child?: { value?: string } }>([
+    { number: 1, name: "child", kind: "message", message: child },
+  ]);
+  const bytes = parent.encode({ child: { value: "nested" } });
+  assert.deepEqual(parent.decode(bytes), { child: { value: "nested" } });
+  assert.equal(calls, 1);
+});
+
+test("generated schemas decode by range inside a generic parent", () => {
+  const mediumParent = createSchema<{ child?: MediumValue; tail?: string }>([
+    { number: 1, name: "child", kind: "message", message: Medium },
+    { number: 2, name: "tail", kind: "string" },
+  ]);
+  const mediumChild: MediumValue = {
+    name: "x".repeat(5000),
+    items: [{ id: 1n, label: "one", tags: ["a"] }],
+    scores: [1, 300],
+    meta: { active: true, updatedAt: 5n, source: "src" },
+  };
+  const mediumValue = { child: mediumChild, tail: "tail!" };
+  assert.deepEqual(
+    mediumParent.decode(mediumParent.encode(mediumValue)),
+    mediumValue,
+  );
+  const catalogParent = createSchema<{ child?: CatalogValue; tail?: string }>([
+    { number: 1, name: "child", kind: "message", message: Catalog },
+    { number: 2, name: "tail", kind: "string" },
+  ]);
+  const catalogValue = {
+    child: { labels: { big: "y".repeat(3000), small: "z" } },
+    tail: "tail!",
+  };
+  assert.deepEqual(
+    catalogParent.decode(catalogParent.encode(catalogValue)),
+    catalogValue,
+  );
+});
+
 test("specs keep schema fields in declaration order", () => {
   const names = (Bag.fields as readonly FieldSpec[]).map((f) => f.name);
   assert.deepEqual(names, [

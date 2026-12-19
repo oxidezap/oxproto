@@ -128,5 +128,5 @@ export function decodeCommon(bytes: Uint8Array): Common { return _decodeRangeCom
 
 export const Common = /*@__PURE__*/ specializedSchema<Common>([
   { number: 1, name: "value", kind: "string" },
-], { encode: encodeCommon, decode: decodeCommon, encodedLength: encodedLengthCommon, encodeInto: (w, value, options) => _wCommon(w, value, options ?? {}) });
+], { encode: encodeCommon, decode: decodeCommon, encodedLength: encodedLengthCommon, encodeInto: (w, value, options) => _wCommon(w, value, options ?? {}), decodeRange: (bytes, start, end) => _decodeRangeCommon(bytes, { offset: start }, end) });
 
