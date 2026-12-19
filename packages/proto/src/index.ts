@@ -75,6 +75,11 @@ export interface EncodeOptions {
 export interface DecodeOptions {
   readonly maxBytes?: number;
   readonly maxDepth?: number;
+  // Bytes fields decode as views over the input buffer by default. The view
+  // shares memory with the input, so later mutations of the input stay visible
+  // through the field, and retaining the field retains the whole input buffer.
+  // Pass "copy" in generic decoding to decode an owned copy instead. Generated
+  // decoders do not thread decode options and always return views.
   readonly bytes?: "copy" | "view";
   readonly report?: DecodeReport;
 }
