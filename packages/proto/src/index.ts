@@ -4,6 +4,7 @@ import {
   readLength32,
   readTag32,
   readVarint,
+  readVarint32,
   skip,
   varintLength,
   varintLength64,
@@ -602,37 +603,7 @@ export const readByte = (
 export const readUint32Field = (
   bytes: Uint8Array,
   state: { offset: number },
-): number => {
-  let byte = readByte(bytes, state);
-  let value = byte & 127;
-  if (byte & 128) {
-    byte = readByte(bytes, state);
-    value |= (byte & 127) << 7;
-    if (byte & 128) {
-      byte = readByte(bytes, state);
-      value |= (byte & 127) << 14;
-      if (byte & 128) {
-        byte = readByte(bytes, state);
-        value |= (byte & 127) << 21;
-        if (byte & 128) {
-          byte = readByte(bytes, state);
-          if (byte > 15)
-            throw new ProtoDecodeError(
-              "varint_overflow",
-              "protobuf uint32 varint overflow",
-            );
-          value += (byte & 15) * 268435456;
-          if (byte & 128)
-            throw new ProtoDecodeError(
-              "varint_overflow",
-              "protobuf uint32 varint overflow",
-            );
-        }
-      }
-    }
-  }
-  return value >>> 0;
-};
+): number => readVarint32(bytes, state);
 export const readUint64Field = (
   bytes: Uint8Array,
   state: { offset: number },
