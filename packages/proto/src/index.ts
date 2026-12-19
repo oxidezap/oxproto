@@ -401,6 +401,59 @@ const writeScalarValue = (
   }
   if (field.kind === "string") {
     const string = value as string;
+    if (!raw && typeof value === "string") {
+      const strict = options.strictUtf8 !== false;
+      ensureWriter(w, string.length * 3 + 6);
+      const lenPos = w.p++;
+      const payloadStart = w.p;
+      const out = w.b;
+      let at = w.p;
+      for (let i = 0; i < string.length; i++) {
+        const code = string.charCodeAt(i);
+        if (code < 0x80) {
+          out[at++] = code;
+        } else if (code < 0x800) {
+          out[at++] = 0xc0 | (code >> 6);
+          out[at++] = 0x80 | (code & 0x3f);
+        } else if (code >= 0xd800 && code <= 0xdbff) {
+          const next = string.charCodeAt(i + 1);
+          if (next >= 0xdc00 && next <= 0xdfff) {
+            const cp = 0x10000 + ((code - 0xd800) << 10) + (next - 0xdc00);
+            out[at++] = 0xf0 | (cp >> 18);
+            out[at++] = 0x80 | ((cp >> 12) & 0x3f);
+            out[at++] = 0x80 | ((cp >> 6) & 0x3f);
+            out[at++] = 0x80 | (cp & 0x3f);
+            i++;
+          } else if (strict) {
+            throw new ProtoDecodeError(
+              "invalid_utf8",
+              `unpaired surrogate in ${field.name}`,
+            );
+          } else {
+            out[at++] = 0xef;
+            out[at++] = 0xbf;
+            out[at++] = 0xbd;
+          }
+        } else if (code >= 0xdc00 && code <= 0xdfff) {
+          if (strict) {
+            throw new ProtoDecodeError(
+              "invalid_utf8",
+              `unpaired surrogate in ${field.name}`,
+            );
+          }
+          out[at++] = 0xef;
+          out[at++] = 0xbf;
+          out[at++] = 0xbd;
+        } else {
+          out[at++] = 0xe0 | (code >> 12);
+          out[at++] = 0x80 | ((code >> 6) & 0x3f);
+          out[at++] = 0x80 | (code & 0x3f);
+        }
+      }
+      w.p = at;
+      backpatchLength(w, lenPos, payloadStart);
+      return;
+    }
     const byteLength = utf8ByteLength(
       string,
       options.strictUtf8 !== false,

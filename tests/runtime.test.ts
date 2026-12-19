@@ -180,6 +180,42 @@ test("hostile UTF-8 decodes lossily only when a report is supplied", () => {
   assert.equal(report.invalidUtf8, 1);
 });
 
+test("generic string encode writes utf8 in a single pass", () => {
+  const schema = createSchema<{ s?: string }>([
+    { number: 1, name: "s", kind: "string" },
+  ]);
+  const encoder = new TextEncoder();
+  const values = [
+    "plain",
+    "ação",
+    "€uro",
+    "😀",
+    "a😀b",
+    "é".repeat(64),
+    "a".repeat(127),
+    "a".repeat(128),
+  ];
+  for (const value of values) {
+    const encoded = schema.encode({ s: value });
+    const payload = encoder.encode(value);
+    const header =
+      payload.length < 128
+        ? [0x0a, payload.length]
+        : [0x0a, 0x80 | (payload.length & 0x7f), payload.length >> 7];
+    assert.deepEqual([...encoded], [...header, ...payload]);
+    assert.deepEqual(schema.decode(encoded), { s: value });
+    assert.equal(schema.encodedLength({ s: value }), encoded.length);
+  }
+  for (const value of ["\uD800x", "x\uDC00"]) {
+    assert.throws(() => schema.encode({ s: value }), {
+      code: "invalid_utf8",
+    });
+    const loose = schema.encode({ s: value }, { strictUtf8: false });
+    const payload = encoder.encode(value);
+    assert.deepEqual([...loose], [0x0a, payload.length, ...payload]);
+  }
+});
+
 test("bytes fields view by default and copy on request", () => {
   const schema = createSchema<{ data?: Uint8Array }>([
     { number: 1, name: "data", kind: "bytes" },
