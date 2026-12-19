@@ -93,11 +93,14 @@ jobs:
           persist-credentials: false
 
       # The test fixtures are regenerated from .proto files before the tests
-      # run, which needs the Rust plugin and protoc even in the JS job.
+      # run, which needs the Rust plugin and protoc even in the JS job. The
+      # wasm32 target and wasm-opt below build the scanner module that
+      # tests/wasm.test.ts loads from packages/proto/wasm/.
       - name: Install Rust
         uses: dtolnay/rust-toolchain@master
         with:
           toolchain: ${{ env.RUST_VERSION }}
+          targets: wasm32-unknown-unknown
 
       - uses: Swatinem/rust-cache@63fed3e2fecf6f7b51dc6f043341b79ef82a9ae7 # v2.9.2
 
@@ -113,6 +116,14 @@ jobs:
 
       - name: Install JS dependencies
         run: npm ci
+
+      - name: Install wasm tooling
+        run: |
+          scripts/install-wasm-tools.sh --dest "$RUNNER_TEMP/wasm-tools"
+          echo "$RUNNER_TEMP/wasm-tools" >> "$GITHUB_PATH"
+
+      - name: Build wasm scanner
+        run: npm run wasm:build
 
       # Bench adapters statically import generated competitor code from
       # .cache/bench-generated, which a fresh checkout does not have yet.
