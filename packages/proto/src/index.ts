@@ -672,9 +672,9 @@ function readValue(
     const start = state.offset;
     state.offset += length;
     if (field.kind === "bytes")
-      return options.bytes === "view"
-        ? bytes.subarray(start, state.offset)
-        : bytes.slice(start, state.offset);
+      return options.bytes === "copy"
+        ? bytes.slice(start, state.offset)
+        : bytes.subarray(start, state.offset);
     if (field.kind === "string")
       return decodeString(bytes, start, state.offset, options.report);
     if (!field.message)

@@ -1159,7 +1159,7 @@ fn emit_fast_codec(
             };
             let value_read = match value_kind {
                 Some(Type::String) => "mapValue = readString(bytes, state);".to_string(),
-                Some(Type::Bytes) => "const mapByteLength = readLength32(bytes, state); const mapByteStart = state.offset; state.offset += mapByteLength; mapValue = bytes.slice(mapByteStart, state.offset);".to_string(),
+                Some(Type::Bytes) => "const mapByteLength = readLength32(bytes, state); const mapByteStart = state.offset; state.offset += mapByteLength; mapValue = bytes.subarray(mapByteStart, state.offset);".to_string(),
                 Some(Type::Bool) => "const mapByte = bytes[state.offset++]; if (mapByte === undefined) _eof(); let mapBool = mapByte !== 0; if (mapByte & 128) { state.offset--; mapBool = _rU64(bytes, state) !== 0n; } mapValue = mapBool;".to_string(),
                 Some(Type::Uint32) => read_uint32_js("mapValue = value >>> 0;", "value"),
                 Some(Type::Uint64) => "const mapFirst = bytes[state.offset++]; if (mapFirst === undefined) _eof(); if ((mapFirst & 128) === 0) mapValue = BigInt(mapFirst); else { state.offset--; mapValue = _rU64(bytes, state); }".to_string(),
@@ -1169,7 +1169,7 @@ fn emit_fast_codec(
             // else rewinds into the general loop, so semantics never change.
             let value_read_fast = match value_kind {
                 Some(Type::String) => "const mapValueFast = readString(bytes, state);".to_string(),
-                Some(Type::Bytes) => "const mapFastLength = readLength32(bytes, state); const mapFastStart = state.offset; state.offset += mapFastLength; const mapValueFast = bytes.slice(mapFastStart, state.offset);".to_string(),
+                Some(Type::Bytes) => "const mapFastLength = readLength32(bytes, state); const mapFastStart = state.offset; state.offset += mapFastLength; const mapValueFast = bytes.subarray(mapFastStart, state.offset);".to_string(),
                 Some(Type::Bool) => "const mapFastByte = bytes[state.offset++]; if (mapFastByte === undefined) _eof(); let mapValueFast = mapFastByte !== 0; if (mapFastByte & 128) { state.offset--; mapValueFast = _rU64(bytes, state) !== 0n; }".to_string(),
                 Some(Type::Uint32) => read_uint32_js("const mapValueFast = value >>> 0;", "value"),
                 Some(Type::Uint64) => "let mapValueFast: bigint; const mapFastFirst = bytes[state.offset++]; if (mapFastFirst === undefined) _eof(); if ((mapFastFirst & 128) === 0) mapValueFast = BigInt(mapFastFirst); else { state.offset--; mapValueFast = _rU64(bytes, state); }".to_string(),
@@ -1251,7 +1251,7 @@ fn emit_fast_codec(
             }
             Some(Type::Bytes) => {
                 let group = oneof_group.as_ref().unwrap_or_else(|| unreachable!("bytes members are oneof-only"));
-                out.push_str(&format!("case {}: {{ const byteLength = readLength32(bytes, state); const byteStart = state.offset; state.offset += byteLength; {group} = {{ case: \"{prop}\", value: bytes.slice(byteStart, state.offset) }}; break; }}\n", (number << 3) | 2));
+                out.push_str(&format!("case {}: {{ const byteLength = readLength32(bytes, state); const byteStart = state.offset; state.offset += byteLength; {group} = {{ case: \"{prop}\", value: bytes.subarray(byteStart, state.offset) }}; break; }}\n", (number << 3) | 2));
             }
             Some(Type::Message) => {
                 if oneof_group.is_some() {
