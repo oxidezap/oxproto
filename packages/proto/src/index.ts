@@ -540,6 +540,7 @@ const decodeString = (
   end: number,
   report?: { invalidUtf8: number },
 ): string => {
+  if (!report) return decodeUtf8(bytes, start, end);
   try {
     return decodeUtf8(bytes, start, end);
   } catch (error) {
@@ -971,7 +972,9 @@ export function createSchema<T extends object>(
           list.push(item);
           result[field.name] = list;
         } else if (field.kind === "message") {
-          result[field.name] = mergeMessage(result[field.name], item);
+          const existing = result[field.name];
+          result[field.name] =
+            existing === undefined ? item : mergeMessage(existing, item);
         } else result[field.name] = item;
       }
     }
