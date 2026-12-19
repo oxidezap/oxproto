@@ -806,29 +806,35 @@ export function createSchema<T extends object>(
   };
   const encodedLength = (value: T, options: EncodeOptions = {}): number =>
     specs.reduce<number>((total, field) => {
-      const item = field.oneof
-        ? (
-            (value as Record<string, unknown>)[field.oneof] as
-              { case?: string; value?: unknown } | undefined
-          )?.case === field.name
-          ? (
-              (value as Record<string, unknown>)[field.oneof] as {
-                value?: unknown;
-              }
-            ).value
-          : undefined
-        : (value as Record<string, unknown>)[field.name];
+      let item: unknown;
+      if (field.oneof) {
+        const wrapped = (value as Record<string, unknown>)[field.oneof] as
+          | { case?: string; value?: unknown }
+          | undefined;
+        item = wrapped?.case === field.name ? wrapped.value : undefined;
+      } else {
+        item = (value as Record<string, unknown>)[field.name];
+      }
       if (shouldSkip(field, value, item)) return total;
-      const values = entriesFor(field, item);
       if (field.packed && field.repeated)
-        return total + packedLength(field, values, options);
-      return (
-        total +
-        values.reduce<number>(
-          (sum, entry) => sum + fieldLength(field, entry, options),
-          0,
-        )
-      );
+        return (
+          total + packedLength(field, item as readonly unknown[], options)
+        );
+      if (field.map)
+        return (
+          total +
+          entriesFor(field, item).reduce<number>(
+            (sum, entry) => sum + fieldLength(field, entry, options),
+            0,
+          )
+        );
+      if (field.repeated) {
+        let sum = total;
+        for (const entry of item as readonly unknown[])
+          sum += fieldLength(field, entry, options);
+        return sum;
+      }
+      return total + fieldLength(field, item, options);
     }, 0);
   const encodeIntoWriter = (
     w: EncodeWriter,
@@ -836,25 +842,29 @@ export function createSchema<T extends object>(
     options: EncodeOptions,
   ): void => {
     for (const field of specs) {
-      const item = field.oneof
-        ? (
-            (value as Record<string, unknown>)[field.oneof] as
-              { case?: string; value?: unknown } | undefined
-          )?.case === field.name
-          ? (
-              (value as Record<string, unknown>)[field.oneof] as {
-                value?: unknown;
-              }
-            ).value
-          : undefined
-        : (value as Record<string, unknown>)[field.name];
+      let item: unknown;
+      if (field.oneof) {
+        const wrapped = (value as Record<string, unknown>)[field.oneof] as
+          | { case?: string; value?: unknown }
+          | undefined;
+        item = wrapped?.case === field.name ? wrapped.value : undefined;
+      } else {
+        item = (value as Record<string, unknown>)[field.name];
+      }
       if (shouldSkip(field, value, item)) continue;
-      const values = entriesFor(field, item);
       if (field.packed && field.repeated) {
-        writePacked(w, field, values, options);
+        writePacked(w, field, item as readonly unknown[], options);
         continue;
       }
-      for (const entry of values) writeField(w, field, entry, options);
+      if (field.map) {
+        for (const entry of entriesFor(field, item))
+          writeField(w, field, entry, options);
+      } else if (field.repeated) {
+        for (const entry of item as readonly unknown[])
+          writeField(w, field, entry, options);
+      } else {
+        writeField(w, field, item, options);
+      }
     }
   };
   const encode = (value: T, options: EncodeOptions = {}): Uint8Array => {
