@@ -8,8 +8,17 @@ import {
   patch,
   scan,
   selection,
+  specializedSchema,
   type FieldSpec,
 } from "../packages/proto/src/index.ts";
+import {
+  Medium,
+  type Medium as MediumValue,
+} from "../packages/benchmark-fixtures/generated/bench.ts";
+import {
+  Catalog,
+  type Catalog as CatalogValue,
+} from "../packages/benchmark-fixtures/generated/map.ts";
 
 interface Nested {
   readonly value?: string;
@@ -384,6 +393,90 @@ test("nested fallback encode does not reuse the parent buffer", () => {
   const second = parent.encode(value);
   assert.deepEqual([...second], [...first]);
   assert.deepEqual(parent.decode(second), value);
+});
+
+test("specialized nested schemas encode into the parent buffer", () => {
+  const genericChild = createSchema<{ value?: string }>([
+    { number: 1, name: "value", kind: "string" },
+  ]);
+  let calls = 0;
+  const child = specializedSchema<{ value?: string }>(
+    [{ number: 1, name: "value", kind: "string" }],
+    {
+      encode: (value) => genericChild.encode(value),
+      decode: (bytes) => genericChild.decode(bytes),
+      encodedLength: (value) => genericChild.encodedLength(value),
+      encodeInto: (w, value) => {
+        calls += 1;
+        const encoded = new TextEncoder().encode(value.value ?? "");
+        w.b[w.p++] = 0x0a;
+        w.b[w.p++] = encoded.length;
+        w.b.set(encoded, w.p);
+        w.p += encoded.length;
+      },
+    },
+  );
+  const parent = createSchema<{
+    a?: number;
+    b?: string;
+    child?: { value?: string };
+  }>([
+    { number: 1, name: "a", kind: "uint32" },
+    { number: 2, name: "child", kind: "message", message: child },
+    { number: 3, name: "b", kind: "string" },
+  ]);
+  const value = { a: 305419896, child: { value: "nested" }, b: "tail" };
+  const first = parent.encode(value);
+  assert.equal(calls, 1);
+  assert.deepEqual(parent.decode(first), value);
+  const second = parent.encode(value);
+  assert.deepEqual([...second], [...first]);
+  assert.equal(calls, 2);
+});
+
+const framedChild = (childBytes: Uint8Array): Uint8Array => {
+  const head: number[] = [0x0a];
+  encodeVarint(BigInt(childBytes.length), head);
+  return Uint8Array.from([
+    ...head,
+    ...childBytes,
+    0x12,
+    5,
+    ...new TextEncoder().encode("tail!"),
+  ]);
+};
+
+test("generated shelled schemas encode into a generic parent buffer", () => {
+  const parent = createSchema<{ child?: MediumValue; tail?: string }>([
+    { number: 1, name: "child", kind: "message", message: Medium },
+    { number: 2, name: "tail", kind: "string" },
+  ]);
+  const child: MediumValue = {
+    name: "x".repeat(5000),
+    items: [{ id: 1n, label: "one", tags: ["a"] }],
+    scores: [1, 300],
+    meta: { active: true, updatedAt: 5n, source: "src" },
+  };
+  const value = { child, tail: "tail!" };
+  const bytes = parent.encode(value);
+  assert.ok(bytes.length > 1024);
+  assert.deepEqual([...bytes], [...framedChild(Medium.encode(child))]);
+  assert.deepEqual(parent.decode(bytes), value);
+});
+
+test("generated spread schemas encode into a generic parent buffer", () => {
+  const parent = createSchema<{ child?: CatalogValue; tail?: string }>([
+    { number: 1, name: "child", kind: "message", message: Catalog },
+    { number: 2, name: "tail", kind: "string" },
+  ]);
+  const child: CatalogValue = {
+    labels: { big: "y".repeat(3000), small: "z" },
+  };
+  const value = { child, tail: "tail!" };
+  const bytes = parent.encode(value);
+  assert.ok(bytes.length > 1024);
+  assert.deepEqual([...bytes], [...framedChild(Catalog.encode(child))]);
+  assert.deepEqual(parent.decode(bytes), value);
 });
 
 test("specs keep schema fields in declaration order", () => {

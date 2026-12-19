@@ -142,5 +142,5 @@ export function decodeEvent(bytes: Uint8Array): Event { return _decodeRangeEvent
 export const Event = /*@__PURE__*/ specializedSchema<Event>([
   { number: 1, name: "text", kind: "string", oneof: "payload" },
   { number: 2, name: "image", kind: "bytes", oneof: "payload" },
-], { encode: encodeEvent, decode: decodeEvent, encodedLength: encodedLengthEvent });
+], { encode: encodeEvent, decode: decodeEvent, encodedLength: encodedLengthEvent, encodeInto: (w, value, options) => _wEvent(w, value, options ?? {}) });
 

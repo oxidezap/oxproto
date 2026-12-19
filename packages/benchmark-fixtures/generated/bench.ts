@@ -305,7 +305,7 @@ export const MediumItem = /*@__PURE__*/ specializedSchema<MediumItem>([
   { number: 1, name: "id", kind: "uint64" },
   { number: 2, name: "label", kind: "string" },
   { number: 3, name: "tags", kind: "string", repeated: true },
-], { encode: encodeMediumItem, decode: decodeMediumItem, encodedLength: encodedLengthMediumItem });
+], { encode: encodeMediumItem, decode: decodeMediumItem, encodedLength: encodedLengthMediumItem, encodeInto: (w, value, options) => _wMediumItem(w, value, options ?? {}) });
 
 export interface MediumMeta {
   readonly active?: boolean;
@@ -342,7 +342,7 @@ export const MediumMeta = /*@__PURE__*/ specializedSchema<MediumMeta>([
   { number: 1, name: "active", kind: "bool" },
   { number: 2, name: "updatedAt", kind: "uint64" },
   { number: 3, name: "source", kind: "string" },
-], { encode: encodeMediumMeta, decode: decodeMediumMeta, encodedLength: encodedLengthMediumMeta });
+], { encode: encodeMediumMeta, decode: decodeMediumMeta, encodedLength: encodedLengthMediumMeta, encodeInto: (w, value, options) => _wMediumMeta(w, value, options ?? {}) });
 
 export interface Medium {
   readonly name?: string;
@@ -394,5 +394,5 @@ export const Medium = /*@__PURE__*/ specializedSchema<Medium>([
   { number: 2, name: "items", kind: "message", message: MediumItem, repeated: true },
   { number: 3, name: "scores", kind: "uint32", repeated: true, packed: true },
   { number: 4, name: "meta", kind: "message", message: MediumMeta },
-], { encode: encodeMedium, decode: decodeMedium, encodedLength: encodedLengthMedium });
+], { encode: encodeMedium, decode: decodeMedium, encodedLength: encodedLengthMedium, encodeInto: (w, value, options) => _wMedium(w, value, options ?? {}) });
 

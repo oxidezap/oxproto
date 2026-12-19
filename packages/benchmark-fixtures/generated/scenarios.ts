@@ -210,7 +210,7 @@ export const LargeItem = /*@__PURE__*/ specializedSchema<LargeItem>([
   { number: 1, name: "id", kind: "uint64" },
   { number: 2, name: "label", kind: "string" },
   { number: 3, name: "tags", kind: "string", repeated: true },
-], { encode: encodeLargeItem, decode: decodeLargeItem, encodedLength: encodedLengthLargeItem });
+], { encode: encodeLargeItem, decode: decodeLargeItem, encodedLength: encodedLengthLargeItem, encodeInto: (w, value, options) => _wLargeItem(w, value, options ?? {}) });
 
 export interface Large {
   readonly name?: string;
@@ -262,7 +262,7 @@ export const Large = /*@__PURE__*/ specializedSchema<Large>([
   { number: 2, name: "items", kind: "message", message: LargeItem, repeated: true },
   { number: 3, name: "scores", kind: "uint32", repeated: true, packed: true },
   { number: 4, name: "notes", kind: "string" },
-], { encode: encodeLarge, decode: decodeLarge, encodedLength: encodedLengthLarge });
+], { encode: encodeLarge, decode: decodeLarge, encodedLength: encodedLengthLarge, encodeInto: (w, value, options) => _wLarge(w, value, options ?? {}) });
 
 export interface Wide {
   readonly id?: bigint;
@@ -425,7 +425,7 @@ export const Wide = /*@__PURE__*/ specializedSchema<Wide>([
   { number: 22, name: "verified", kind: "bool" },
   { number: 23, name: "region", kind: "string" },
   { number: 24, name: "quota", kind: "uint64" },
-], { encode: encodeWide, decode: decodeWide, encodedLength: encodedLengthWide });
+], { encode: encodeWide, decode: decodeWide, encodedLength: encodedLengthWide, encodeInto: (w, value, options) => _wWide(w, value, options ?? {}) });
 
 export interface Utf8Text {
   readonly text?: string;
@@ -456,7 +456,7 @@ export function decodeUtf8Text(bytes: Uint8Array): Utf8Text { return _decodeRang
 export const Utf8Text = /*@__PURE__*/ specializedSchema<Utf8Text>([
   { number: 1, name: "text", kind: "string" },
   { number: 2, name: "tags", kind: "string", repeated: true },
-], { encode: encodeUtf8Text, decode: decodeUtf8Text, encodedLength: encodedLengthUtf8Text });
+], { encode: encodeUtf8Text, decode: decodeUtf8Text, encodedLength: encodedLengthUtf8Text, encodeInto: (w, value, options) => _wUtf8Text(w, value, options ?? {}) });
 
 export interface LargePacked {
   readonly values?: number[];
@@ -490,5 +490,5 @@ export function decodeLargePacked(bytes: Uint8Array): LargePacked { return _deco
 
 export const LargePacked = /*@__PURE__*/ specializedSchema<LargePacked>([
   { number: 1, name: "values", kind: "uint32", repeated: true, packed: true },
-], { encode: encodeLargePacked, decode: decodeLargePacked, encodedLength: encodedLengthLargePacked });
+], { encode: encodeLargePacked, decode: decodeLargePacked, encodedLength: encodedLengthLargePacked, encodeInto: (w, value, options) => _wLargePacked(w, value, options ?? {}) });
 
