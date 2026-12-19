@@ -5,6 +5,8 @@ import {
   readTag32,
   readVarint,
   skip,
+  varintLength,
+  varintLength64,
   ProtoDecodeError,
   SizeLimitError,
   type FieldSlice,
@@ -226,65 +228,131 @@ const valueVarint = (field: FieldSpec, value: unknown): bigint => {
   if (field.kind === "uint32") return asUnsigned(n, 32);
   return n ? 1n : 0n;
 };
-const scalarBytes = (
+type EncodeIntoFn = (
+  out: Uint8Array,
+  at: number,
+  value: unknown,
+  options: EncodeOptions,
+) => number;
+const encodeIntoRegistry = new WeakMap<object, EncodeIntoFn>();
+
+const writeVarintInto = (
+  out: Uint8Array,
+  at: number,
+  value: bigint,
+): number => {
+  let current = BigInt.asUintN(64, value);
+  while (current >= 128n) {
+    out[at++] = Number(current & 127n) | 128;
+    current >>= 7n;
+  }
+  out[at++] = Number(current);
+  return at;
+};
+const scalarLength = (
   field: FieldSpec,
   value: unknown,
   options: EncodeOptions,
-): Uint8Array => {
+): number => {
   const type = wireType(field.kind);
-  if (type === 0) {
-    const bytes: number[] = [];
-    encodeVarint(valueVarint(field, value), bytes);
-    return Uint8Array.from(bytes);
-  }
+  if (type === 0) return varintLength64(valueVarint(field, value));
   if (type === 1) {
-    const out = new Uint8Array(8);
-    const view = new DataView(out.buffer);
-    if (field.kind === "double") view.setFloat64(0, toNumber(value, field), true);
-    else
-      view.setBigUint64(
-        0,
-        asUnsigned(toBigInt(value, field), 64),
-        true,
-      );
-    return out;
+    if (field.kind === "double") toNumber(value, field);
+    else toBigInt(value, field);
+    return 8;
   }
   if (type === 5) {
-    const out = new Uint8Array(4);
-    const view = new DataView(out.buffer);
-    if (field.kind === "float") view.setFloat32(0, toNumber(value, field), true);
-    else view.setUint32(0, toNumber(value, field) >>> 0, true);
-    return out;
+    toNumber(value, field);
+    return 4;
   }
   if (field.kind === "bytes") {
     if (!(value instanceof Uint8Array))
       throw new ProtoDecodeError("invalid_bytes", field.name);
-    return value;
+    return value.length;
+  }
+  if (field.kind === "string")
+    return utf8ByteLength(
+      value as string,
+      options.strictUtf8 !== false,
+      field.name,
+    );
+  if (!field.message)
+    throw new ProtoDecodeError(
+      "schema",
+      `missing message schema for ${field.name}`,
+    );
+  return field.message.encodedLength(value as never, options);
+};
+const writeScalarValue = (
+  out: Uint8Array,
+  at: number,
+  field: FieldSpec,
+  value: unknown,
+  options: EncodeOptions,
+  raw: boolean,
+): number => {
+  const type = wireType(field.kind);
+  if (type === 0) return writeVarintInto(out, at, valueVarint(field, value));
+  if (type === 1) {
+    const view = new DataView(out.buffer, out.byteOffset + at, 8);
+    if (field.kind === "double")
+      view.setFloat64(0, toNumber(value, field), true);
+    else view.setBigUint64(0, asUnsigned(toBigInt(value, field), 64), true);
+    return at + 8;
+  }
+  if (type === 5) {
+    const view = new DataView(out.buffer, out.byteOffset + at, 4);
+    if (field.kind === "float")
+      view.setFloat32(0, toNumber(value, field), true);
+    else view.setUint32(0, toNumber(value, field) >>> 0, true);
+    return at + 4;
+  }
+  if (field.kind === "bytes") {
+    if (!(value instanceof Uint8Array))
+      throw new ProtoDecodeError("invalid_bytes", field.name);
+    if (!raw) at = writeVarintInto(out, at, BigInt(value.length));
+    out.set(value, at);
+    return at + value.length;
   }
   if (field.kind === "string") {
     const string = value as string;
-    utf8ByteLength(string, options.strictUtf8 !== false, field.name);
-    return encoder.encode(string);
+    const byteLength = utf8ByteLength(
+      string,
+      options.strictUtf8 !== false,
+      field.name,
+    );
+    if (!raw) at = writeVarintInto(out, at, BigInt(byteLength));
+    return writeUtf8(string, out, at, byteLength);
   }
   if (!field.message)
     throw new ProtoDecodeError(
       "schema",
       `missing message schema for ${field.name}`,
     );
-  return field.message.encode(value as never, options);
+  if (!raw)
+    at = writeVarintInto(
+      out,
+      at,
+      BigInt(field.message.encodedLength(value as never, options)),
+    );
+  const encodeInto = encodeIntoRegistry.get(field.message);
+  if (encodeInto) return encodeInto(out, at, value, options);
+  const bytes = field.message.encode(value as never, options);
+  out.set(bytes, at);
+  return at + bytes.length;
 };
 const fieldLength = (
   field: FieldSpec,
   value: unknown,
   options: EncodeOptions,
 ): number => {
-  const tagBytes: number[] = [];
-  encodeVarint(BigInt((field.number << 3) | wireType(field.kind)), tagBytes);
-  const bytes = scalarBytes(field, value, options);
-  const lengthBytes: number[] = [];
-  if (wireType(field.kind) === 2)
-    encodeVarint(BigInt(bytes.length), lengthBytes);
-  return tagBytes.length + lengthBytes.length + bytes.length;
+  const type = wireType(field.kind);
+  const payload = scalarLength(field, value, options);
+  return (
+    varintLength(((field.number << 3) | type) >>> 0) +
+    (type === 2 ? varintLength(payload) : 0) +
+    payload
+  );
 };
 const writeField = (
   out: Uint8Array,
@@ -292,35 +360,33 @@ const writeField = (
   field: FieldSpec,
   value: unknown,
   options: EncodeOptions,
-): number => {
-  const tagBytes: number[] = [];
-  encodeVarint(BigInt((field.number << 3) | wireType(field.kind)), tagBytes);
-  out.set(tagBytes, at);
-  at += tagBytes.length;
-  const bytes = scalarBytes(field, value, options);
-  if (wireType(field.kind) === 2) {
-    const length: number[] = [];
-    encodeVarint(BigInt(bytes.length), length);
-    out.set(length, at);
-    at += length.length;
-  }
-  out.set(bytes, at);
-  return at + bytes.length;
-};
+): number =>
+  writeScalarValue(
+    out,
+    writeVarintInto(
+      out,
+      at,
+      BigInt(((field.number << 3) | wireType(field.kind)) >>> 0),
+    ),
+    field,
+    value,
+    options,
+    false,
+  );
 const packedLength = (
   field: FieldSpec,
   values: readonly unknown[],
   options: EncodeOptions,
 ): number => {
   const payload = values.reduce<number>(
-    (sum, value) => sum + scalarBytes(field, value, options).length,
+    (sum, value) => sum + scalarLength(field, value, options),
     0,
   );
-  const tag: number[] = [];
-  const length: number[] = [];
-  encodeVarint(BigInt((field.number << 3) | 2), tag);
-  encodeVarint(BigInt(payload), length);
-  return tag.length + length.length + payload;
+  return (
+    varintLength(((field.number << 3) | 2) >>> 0) +
+    varintLength(payload) +
+    payload
+  );
 };
 const writePacked = (
   out: Uint8Array,
@@ -329,23 +395,14 @@ const writePacked = (
   values: readonly unknown[],
   options: EncodeOptions,
 ): number => {
-  const tag: number[] = [];
-  encodeVarint(BigInt((field.number << 3) | 2), tag);
-  out.set(tag, at);
-  at += tag.length;
+  at = writeVarintInto(out, at, BigInt(((field.number << 3) | 2) >>> 0));
   const payload = values.reduce<number>(
-    (sum, value) => sum + scalarBytes(field, value, options).length,
+    (sum, value) => sum + scalarLength(field, value, options),
     0,
   );
-  const length: number[] = [];
-  encodeVarint(BigInt(payload), length);
-  out.set(length, at);
-  at += length.length;
-  for (const value of values) {
-    const bytes = scalarBytes(field, value, options);
-    out.set(bytes, at);
-    at += bytes.length;
-  }
+  at = writeVarintInto(out, at, BigInt(payload));
+  for (const value of values)
+    at = writeScalarValue(out, at, field, value, options, true);
   return at;
 };
 export const utf8Encoder = new TextEncoder();
@@ -671,9 +728,13 @@ export function createSchema<T extends object>(
         )
       );
     }, 0);
-  const encode = (value: T, options: EncodeOptions = {}): Uint8Array => {
-    const out = new Uint8Array(encodedLength(value, options));
-    let at = 0;
+  const encodeInto = (
+    out: Uint8Array,
+    startAt: number,
+    value: T,
+    options: EncodeOptions,
+  ): number => {
+    let at = startAt;
     for (const field of specs) {
       const item = field.oneof
         ? (
@@ -696,6 +757,11 @@ export function createSchema<T extends object>(
       for (const entry of values)
         at = writeField(out, at, field, entry, options);
     }
+    return at;
+  };
+  const encode = (value: T, options: EncodeOptions = {}): Uint8Array => {
+    const out = new Uint8Array(encodedLength(value, options));
+    encodeInto(out, 0, value, options);
     return out;
   };
   const decode = (bytes: Uint8Array, options: DecodeOptions = {}): T => {
@@ -829,7 +895,9 @@ export function createSchema<T extends object>(
     );
     return selection<ResolveSelection<S>>({ fields: specs, decode }, paths);
   };
-  return { fields: specs, encode, decode, encodedLength, select };
+  const schema: Schema<T> = { fields: specs, encode, decode, encodedLength, select };
+  encodeIntoRegistry.set(schema, encodeInto as unknown as EncodeIntoFn);
+  return schema;
 }
 export interface SpecializedCodec<T> {
   encode(value: T, options?: EncodeOptions): Uint8Array;
