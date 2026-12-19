@@ -967,7 +967,76 @@ export function createSchema<T extends object>(
           skip(bytes, state, actual as WireType, 0, options.maxDepth ?? 64);
           continue;
         }
-        const item = readValue(bytes, state, field, actual, expectedWire, options);
+        let item: unknown;
+        if (
+          !field.repeated &&
+          !field.map &&
+          !field.oneof &&
+          expectedWire === 2 &&
+          field.kind === "string"
+        ) {
+          const length = readLength32(bytes, state);
+          const start = state.offset;
+          state.offset += length;
+          item = decodeString(bytes, start, state.offset, options.report);
+        } else if (
+          !field.repeated &&
+          !field.map &&
+          !field.oneof &&
+          expectedWire === 2 &&
+          field.kind === "bytes"
+        ) {
+          const length = readLength32(bytes, state);
+          const start = state.offset;
+          state.offset += length;
+          item =
+            options.bytes === "view"
+              ? bytes.subarray(start, state.offset)
+              : bytes.slice(start, state.offset);
+        } else if (
+          !field.repeated &&
+          !field.map &&
+          !field.oneof &&
+          expectedWire === 2 &&
+          field.kind === "message"
+        ) {
+          const length = readLength32(bytes, state);
+          const start = state.offset;
+          state.offset += length;
+          if (!field.message)
+            throw new ProtoDecodeError(
+              "schema",
+              `missing message schema for ${field.name}`,
+            );
+          const decodeRange = rangeDecodeRegistry.get(field.message);
+          item = decodeRange
+            ? decodeRange(bytes, start, state.offset, options)
+            : field.message.decode(
+                bytes.subarray(start, state.offset),
+                options,
+              );
+        } else if (
+          !field.repeated &&
+          !field.map &&
+          !field.oneof &&
+          expectedWire === 0
+        ) {
+          const first = bytes[state.offset];
+          if (first !== undefined && first < 128) {
+            state.offset += 1;
+            if (field.kind === "sint32" || field.kind === "sint64") {
+              const decoded = (first >> 1) ^ -(first & 1);
+              item = field.kind === "sint64" ? BigInt(decoded) : decoded;
+            } else if (field.kind === "bool") item = first !== 0;
+            else if (field.kind === "int64" || field.kind === "uint64")
+              item = BigInt(first);
+            else item = first;
+          } else {
+            item = readValue(bytes, state, field, actual, expectedWire, options);
+          }
+        } else {
+          item = readValue(bytes, state, field, actual, expectedWire, options);
+        }
         if (
           field.kind === "enum" &&
           field.closed &&
