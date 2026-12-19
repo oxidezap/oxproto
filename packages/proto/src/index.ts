@@ -244,6 +244,27 @@ export function registerEncodeInto<T>(
 ): void {
   encodeIntoRegistry.set(schema, encodeInto as unknown as EncodeIntoFn);
 }
+type RangeDecodeFn = (
+  bytes: Uint8Array,
+  start: number,
+  end: number,
+  options: DecodeOptions,
+) => unknown;
+const rangeDecodeRegistry = new WeakMap<object, RangeDecodeFn>();
+export function registerRangeDecode<T>(
+  schema: object,
+  decodeRange: (
+    bytes: Uint8Array,
+    start: number,
+    end: number,
+    options?: DecodeOptions,
+  ) => T,
+): void {
+  rangeDecodeRegistry.set(
+    schema,
+    decodeRange as unknown as RangeDecodeFn,
+  );
+}
 let encodePool: Uint8Array | null = null;
 const ensureWriter = (w: EncodeWriter, extra: number): void => {
   if (w.p + extra > w.b.length) {
@@ -661,6 +682,9 @@ function readValue(
         "schema",
         `missing message schema for ${field.name}`,
       );
+    const decodeRange = rangeDecodeRegistry.get(field.message);
+    if (decodeRange)
+      return decodeRange(bytes, start, state.offset, options);
     return field.message.decode(bytes.subarray(start, state.offset), options);
   }
   if (actual === 1) {
@@ -882,14 +906,17 @@ export function createSchema<T extends object>(
     encodePool = w.b.length <= 65536 ? w.b : null;
     return result;
   };
-  const decode = (bytes: Uint8Array, options: DecodeOptions = {}): T => {
-    if (bytes.length > (options.maxBytes ?? 64 * 1024 * 1024))
-      throw new SizeLimitError();
+  const decodeRange = (
+    bytes: Uint8Array,
+    start: number,
+    rangeEnd: number,
+    options: DecodeOptions,
+  ): T => {
     const result: Record<string, unknown> = Object.keys(defaults).length
       ? Object.create(defaults)
       : {};
-    const state = { offset: 0 };
-    while (state.offset < bytes.length) {
+    const state = { offset: start };
+    while (state.offset < rangeEnd) {
       const tagValue = readTag32(bytes, state);
       const number = tagValue >>> 3;
       const actual = tagValue & 7;
@@ -978,6 +1005,8 @@ export function createSchema<T extends object>(
         } else result[field.name] = item;
       }
     }
+    if (state.offset !== rangeEnd)
+      throw new ProtoDecodeError("length", "invalid message length");
     for (const field of specs) {
       if (field.required && !Object.hasOwn(result, field.name))
         throw new ProtoDecodeError(
@@ -986,6 +1015,11 @@ export function createSchema<T extends object>(
         );
     }
     return result as T;
+  };
+  const decode = (bytes: Uint8Array, options: DecodeOptions = {}): T => {
+    if (bytes.length > (options.maxBytes ?? 64 * 1024 * 1024))
+      throw new SizeLimitError();
+    return decodeRange(bytes, 0, bytes.length, options);
   };
   const select = <S>(
     selectorFn: (fields: Selector<T>) => S,
@@ -1021,6 +1055,7 @@ export function createSchema<T extends object>(
   };
   const schema: Schema<T> = { fields: specs, encode, decode, encodedLength, select };
   encodeIntoRegistry.set(schema, encodeIntoWriter as unknown as EncodeIntoFn);
+  rangeDecodeRegistry.set(schema, decodeRange as unknown as RangeDecodeFn);
   return schema;
 }
 export interface SpecializedCodec<T> {
@@ -1028,6 +1063,12 @@ export interface SpecializedCodec<T> {
   decode(bytes: Uint8Array, options?: DecodeOptions): T;
   encodedLength(value: T, options?: EncodeOptions): number;
   encodeInto?: (w: EncodeWriter, value: T, options?: EncodeOptions) => void;
+  decodeRange?: (
+    bytes: Uint8Array,
+    start: number,
+    end: number,
+    options?: DecodeOptions,
+  ) => T;
 }
 export function specializedSchema<T extends object>(
   specs: readonly FieldSpec[],
@@ -1079,6 +1120,11 @@ export function specializedSchema<T extends object>(
     encodeIntoRegistry.set(
       schema,
       codec.encodeInto as unknown as EncodeIntoFn,
+    );
+  if (codec.decodeRange)
+    rangeDecodeRegistry.set(
+      schema,
+      codec.decodeRange as unknown as RangeDecodeFn,
     );
   return schema;
 }
