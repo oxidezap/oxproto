@@ -27,17 +27,36 @@ export function readVarint(
   bytes: Uint8Array,
   state: { offset: number },
 ): bigint {
-  let value = 0n;
-  for (let shift = 0n; shift <= 63n; shift += 7n) {
+  let lo = 0;
+  for (let i = 0; i < 4; i++) {
     const byte = bytes[state.offset++];
     if (byte === undefined)
       throw new ProtoDecodeError("eof", "truncated protobuf varint");
-    if (shift === 63n && byte > 1)
-      throw new ProtoDecodeError("varint_overflow", "protobuf varint overflow");
-    value |= BigInt(byte & 127) << shift;
-    if ((byte & 128) === 0) return value;
+    lo |= (byte & 127) << (i * 7);
+    if ((byte & 128) === 0) return BigInt(lo >>> 0);
   }
-  throw new ProtoDecodeError("varint_overflow", "protobuf varint overflow");
+  const fifth = bytes[state.offset++];
+  if (fifth === undefined)
+    throw new ProtoDecodeError("eof", "truncated protobuf varint");
+  lo |= (fifth & 127) << 28;
+  let hi = (fifth & 127) >> 4;
+  if ((fifth & 128) === 0)
+    return BigInt(hi >>> 0) * 4294967296n + BigInt(lo >>> 0);
+  for (let i = 0; i < 4; i++) {
+    const byte = bytes[state.offset++];
+    if (byte === undefined)
+      throw new ProtoDecodeError("eof", "truncated protobuf varint");
+    hi |= (byte & 127) << (i * 7 + 3);
+    if ((byte & 128) === 0)
+      return BigInt(hi >>> 0) * 4294967296n + BigInt(lo >>> 0);
+  }
+  const last = bytes[state.offset++];
+  if (last === undefined)
+    throw new ProtoDecodeError("eof", "truncated protobuf varint");
+  if (last > 1)
+    throw new ProtoDecodeError("varint_overflow", "protobuf varint overflow");
+  hi |= (last & 1) << 31;
+  return BigInt(hi >>> 0) * 4294967296n + BigInt(lo >>> 0);
 }
 export function readVarint32(
   bytes: Uint8Array,
