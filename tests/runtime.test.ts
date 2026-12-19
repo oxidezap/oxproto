@@ -210,6 +210,24 @@ test("selection decodes only the requested paths", () => {
   });
 });
 
+test("selection rejects children that overread their end", () => {
+  const child = createSchema<{ v?: number }>([
+    { number: 1, name: "v", kind: "uint32" },
+  ]);
+  const parent = createSchema<{ child?: { v?: number }; n?: number }>([
+    { number: 1, name: "child", kind: "message", message: child },
+    { number: 2, name: "n", kind: "uint32" },
+  ]);
+  const selected = selection(parent, [
+    ["v", 1, 1],
+    ["n", 2],
+  ]);
+  assert.throws(
+    () => selected.decode(Uint8Array.from([0x0a, 0x01, 0x08, 0x10, 0x01])),
+    { code: "length" },
+  );
+});
+
 test("scan returns only wanted field slices", () => {
   const bytes = Bag.encode({ count: 1, label: "x", scores: [2] });
   const found = scan(bytes, [2]);

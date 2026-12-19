@@ -1275,6 +1275,8 @@ function decodeSelection(
       result[outputs[0]!.name] = value;
     else setSelectedValue(result, outputs, value);
   }
+  if (state.offset !== rangeEnd)
+    throw new ProtoDecodeError("length", "invalid message length");
   return result;
 }
 
