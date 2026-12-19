@@ -349,7 +349,7 @@ const fieldLength = (
   const type = wireType(field.kind);
   const payload = scalarLength(field, value, options);
   return (
-    varintLength((field.number << 3) | type) +
+    varintLength(((field.number << 3) | type) >>> 0) +
     (type === 2 ? varintLength(payload) : 0) +
     payload
   );
@@ -366,7 +366,7 @@ const writeField = (
     writeVarintInto(
       out,
       at,
-      BigInt((field.number << 3) | wireType(field.kind)),
+      BigInt(((field.number << 3) | wireType(field.kind)) >>> 0),
     ),
     field,
     value,
@@ -382,7 +382,11 @@ const packedLength = (
     (sum, value) => sum + scalarLength(field, value, options),
     0,
   );
-  return varintLength((field.number << 3) | 2) + varintLength(payload) + payload;
+  return (
+    varintLength(((field.number << 3) | 2) >>> 0) +
+    varintLength(payload) +
+    payload
+  );
 };
 const writePacked = (
   out: Uint8Array,
@@ -391,7 +395,7 @@ const writePacked = (
   values: readonly unknown[],
   options: EncodeOptions,
 ): number => {
-  at = writeVarintInto(out, at, BigInt((field.number << 3) | 2));
+  at = writeVarintInto(out, at, BigInt(((field.number << 3) | 2) >>> 0));
   const payload = values.reduce<number>(
     (sum, value) => sum + scalarLength(field, value, options),
     0,

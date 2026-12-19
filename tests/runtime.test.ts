@@ -269,6 +269,22 @@ test("map fields reject stringified float keys for integer maps", () => {
   });
 });
 
+test("high field numbers encode with canonical unsigned tags", () => {
+  const schema = createSchema<{
+    n?: number;
+    s?: string;
+    packed?: readonly number[];
+  }>([
+    { number: 268435456, name: "n", kind: "fixed32" },
+    { number: 400000000, name: "packed", kind: "uint32", repeated: true, packed: true },
+    { number: 536870911, name: "s", kind: "string" },
+  ]);
+  const value = { n: 0xfedcba98, s: "hi", packed: [1, 300] };
+  const bytes = schema.encode(value);
+  assert.equal(schema.encodedLength(value), bytes.length);
+  assert.deepEqual(schema.decode(bytes), value);
+});
+
 test("specs keep schema fields in declaration order", () => {
   const names = (Bag.fields as readonly FieldSpec[]).map((f) => f.name);
   assert.deepEqual(names, [
