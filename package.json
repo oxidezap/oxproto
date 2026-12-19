@@ -30,11 +30,16 @@
     "check:wasm-size": "node scripts/check-wasm-size.ts",
     "size": "node benches/size.ts",
     "bundle-size": "node scripts/bundle-size.ts",
-    "test:bundle-size": "node scripts/bundle-size.ts --check"
+    "test:bundle-size": "node scripts/bundle-size.ts --check",
+    "bench": "vitest bench --run",
+    "bench:codspeed": "codspeed run -m simulation --skip-upload -- vitest bench --run",
+    "bench:codspeed:memory": "codspeed run -m memory --skip-upload -- vitest bench --run",
+    "typecheck:bench": "tsc -p bench/tsconfig.json"
   },
   "devDependencies": {
     "@bufbuild/protobuf": "^2.15.0",
     "@bufbuild/protoc-gen-es": "^2.15.0",
+    "@codspeed/vitest-plugin": "^6.1.1",
     "@protobuf-ts/plugin": "^2.11.1",
     "@protobuf-ts/runtime": "^2.11.1",
     "@types/node": "^22.13.10",
@@ -45,7 +50,8 @@
     "protobufjs-cli": "^2.7.0",
     "protoc-gen-js": "^4.0.2",
     "ts-proto": "^2.12.3",
-    "typescript": "^5.8.3"
+    "typescript": "^5.8.3",
+    "vitest": "^5.1.2"
   },
   "packageManager": "npm@11.17.0"
 }

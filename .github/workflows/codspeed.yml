@@ -1,0 +1,90 @@
+name: CodSpeed
+
+# Continuous performance tracking of the vitest benchmarks in bench/.
+# Only the oxproto runtime is measured here. Competitor comparisons live
+# in benches/run.ts and are not part of the regression suite.
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "packages/**"
+      - "crates/oxproto-wire/**"
+      - "crates/oxproto-wasm/**"
+      - "bench/**"
+      - "benches/backends/common.ts"
+      - "benches/backends/metrics.ts"
+      - "scripts/**"
+      - "package.json"
+      - "package-lock.json"
+      - "vitest.config.ts"
+      - ".github/workflows/codspeed.yml"
+  pull_request:
+    paths:
+      - "packages/**"
+      - "crates/oxproto-wire/**"
+      - "crates/oxproto-wasm/**"
+      - "bench/**"
+      - "benches/backends/common.ts"
+      - "benches/backends/metrics.ts"
+      - "scripts/**"
+      - "package.json"
+      - "package-lock.json"
+      - "vitest.config.ts"
+      - ".github/workflows/codspeed.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: codspeed-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  NODE_VERSION: 24
+  RUST_VERSION: 1.98.1
+
+jobs:
+  benchmarks:
+    name: Run benchmarks (${{ matrix.mode }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [simulation, memory]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: ${{ env.RUST_VERSION }}
+          targets: wasm32-unknown-unknown
+
+      - name: Install wasm tooling
+        run: |
+          scripts/install-wasm-tools.sh --dest "$RUNNER_TEMP/wasm-tools"
+          echo "$RUNNER_TEMP/wasm-tools" >> "$GITHUB_PATH"
+
+      - run: npm ci
+
+      - run: npm run wasm:build
+
+      - run: npm run typecheck:bench
+
+      - name: Run benchmarks
+        uses: CodSpeedHQ/action@b1f28b5eccf7cb5bfe6a2a89cb3053eb67f1150c # v5.8.0
+        with:
+          mode: ${{ matrix.mode }}
+          run: npm run bench
