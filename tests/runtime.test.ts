@@ -11,6 +11,14 @@ import {
   specializedSchema,
   type FieldSpec,
 } from "../packages/proto/src/index.ts";
+import {
+  Medium,
+  type Medium as MediumValue,
+} from "../packages/benchmark-fixtures/generated/bench.ts";
+import {
+  Catalog,
+  type Catalog as CatalogValue,
+} from "../packages/benchmark-fixtures/generated/map.ts";
 
 interface Nested {
   readonly value?: string;
@@ -424,6 +432,51 @@ test("specialized nested schemas encode into the parent buffer", () => {
   const second = parent.encode(value);
   assert.deepEqual([...second], [...first]);
   assert.equal(calls, 2);
+});
+
+const framedChild = (childBytes: Uint8Array): Uint8Array => {
+  const head: number[] = [0x0a];
+  encodeVarint(BigInt(childBytes.length), head);
+  return Uint8Array.from([
+    ...head,
+    ...childBytes,
+    0x12,
+    5,
+    ...new TextEncoder().encode("tail!"),
+  ]);
+};
+
+test("generated shelled schemas encode into a generic parent buffer", () => {
+  const parent = createSchema<{ child?: MediumValue; tail?: string }>([
+    { number: 1, name: "child", kind: "message", message: Medium },
+    { number: 2, name: "tail", kind: "string" },
+  ]);
+  const child: MediumValue = {
+    name: "x".repeat(5000),
+    items: [{ id: 1n, label: "one", tags: ["a"] }],
+    scores: [1, 300],
+    meta: { active: true, updatedAt: 5n, source: "src" },
+  };
+  const value = { child, tail: "tail!" };
+  const bytes = parent.encode(value);
+  assert.ok(bytes.length > 1024);
+  assert.deepEqual([...bytes], [...framedChild(Medium.encode(child))]);
+  assert.deepEqual(parent.decode(bytes), value);
+});
+
+test("generated spread schemas encode into a generic parent buffer", () => {
+  const parent = createSchema<{ child?: CatalogValue; tail?: string }>([
+    { number: 1, name: "child", kind: "message", message: Catalog },
+    { number: 2, name: "tail", kind: "string" },
+  ]);
+  const child: CatalogValue = {
+    labels: { big: "y".repeat(3000), small: "z" },
+  };
+  const value = { child, tail: "tail!" };
+  const bytes = parent.encode(value);
+  assert.ok(bytes.length > 1024);
+  assert.deepEqual([...bytes], [...framedChild(Catalog.encode(child))]);
+  assert.deepEqual(parent.decode(bytes), value);
 });
 
 test("specs keep schema fields in declaration order", () => {
